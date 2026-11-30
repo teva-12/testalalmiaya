@@ -5,8 +5,10 @@ using alealamia.API.Security;
 using alealamia.Application;
 using alealamia.Infrastructure;
 using alealamia.Infrastructure.Identity.Entities;
+using alealamia.Infrastructure.Persistence.Context;
 using alealamia.Infrastructure.Seeders;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
 namespace alealamia.API
@@ -85,6 +87,12 @@ namespace alealamia.API
             using (var scope = app.Services.CreateScope())
             {
                 var services = scope.ServiceProvider;
+
+                // Opt-in (Database:MigrateOnStartup): lets a host with no remote database access create its own tables.
+                if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+                {
+                    await services.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
+                }
 
                 var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
                 var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();

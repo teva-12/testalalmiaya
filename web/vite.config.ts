@@ -1,13 +1,13 @@
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 // Strict Content-Security-Policy, injected into the built page only (dev needs Vite's inline HMR scripts).
-function csp(): Plugin {
+function csp(apiUrl: string | undefined): Plugin {
   return {
     name: "alealamia-csp",
     apply: "build",
     transformIndexHtml(html) {
-      const api = process.env.VITE_API_URL ?? "http://localhost:5116";
+      const api = apiUrl?.replace(/\/$/, "") || "http://localhost:5116";
       const policy = [
         "default-src 'self'",
         "script-src 'self'",
@@ -24,8 +24,9 @@ function csp(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), csp()],
+export default defineConfig(({ mode }) => ({
+  // loadEnv reads .env.production as well as the shell, so the CSP matches the URL the app calls.
+  plugins: [react(), csp(loadEnv(mode, process.cwd()).VITE_API_URL)],
   server: { port: 5173, strictPort: true },
   build: { sourcemap: false, target: "es2020" },
-});
+}));
