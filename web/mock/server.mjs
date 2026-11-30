@@ -1,0 +1,146 @@
+// Tiny in-memory stand-in for the Al-Alamia API, used only to demo and verify the UI without the real backend.
+// Run: npm run mock   (listens on http://localhost:5116). Demo logins: admin@alalamia.com, client@demo.com, freelancer@demo.com — password Demo@12345
+import http from "node:http";
+
+const PORT = Number(process.env.PORT ?? 5116);
+const now = () => new Date().toISOString();
+const days = (n) => new Date(Date.now() + n * 864e5).toISOString();
+let seq = 100; const nid = () => ++seq;
+
+const users = [
+  { id: "u-admin", email: "admin@alalamia.com", firstName: "Admin", lastName: "Team", roles: ["Admin"], isActive: true },
+  { id: "u-client", email: "client@demo.com", firstName: "Salma", lastName: "Hassan", roles: ["Client"], isActive: true },
+  { id: "u-free", email: "freelancer@demo.com", firstName: "Omar", lastName: "Khaled", roles: ["Freelancer"], isActive: true },
+].map((u) => ({ ...u, fullName: `${u.firstName} ${u.lastName}`, createdAt: days(-20), password: "Demo@12345" }));
+const tokens = new Map(); const refresh = new Map();
+
+const clientProfiles = { "u-client": { id: 1, businessName: "Nile Bites", businessType: "Restaurant", websiteUrl: "https://example.com" } };
+const services = [
+  { id: 1, name: "Social media content", description: "Weekly posts designed and written for your brand.", isActive: true },
+  { id: 2, name: "Reels & short video", description: "Scripted, shot and edited short videos.", isActive: true },
+  { id: 3, name: "Paid ads management", description: "Campaign setup, targeting and optimisation.", isActive: true },
+  { id: 4, name: "Order & inbox handling", description: "Fast replies to customer messages and orders.", isActive: true },
+];
+const projects = [
+  { id: 1, clientProfileId: 1, title: "Ramadan campaign", description: "Launch a Ramadan offer across Instagram and Facebook with daily stories.", hasCustomization: false, status: 3, finalPrice: 12000, currency: "EGP", createdAt: days(-12), updatedAt: null, services: [{ id: 1, projectId: 1, serviceId: 1, serviceName: "Social media content", customizationDetails: "Arabic and English" }, { id: 2, projectId: 1, serviceId: 2, serviceName: "Reels & short video", customizationDetails: null }], statusHistory: [{ id: 1, oldStatus: null, newStatus: 0, notes: null, changedAt: days(-12) }, { id: 2, oldStatus: 0, newStatus: 1, notes: null, changedAt: days(-11) }, { id: 3, oldStatus: 1, newStatus: 2, notes: "Price agreed", changedAt: days(-10) }, { id: 4, oldStatus: 2, newStatus: 3, notes: null, changedAt: days(-9) }] },
+  { id: 2, clientProfileId: 1, title: "Menu photography refresh", description: "New photos for the delivery menu.", hasCustomization: false, status: 0, finalPrice: null, currency: "EGP", createdAt: days(-1), updatedAt: null, services: [{ id: 3, projectId: 2, serviceId: 1, serviceName: "Social media content", customizationDetails: null }], statusHistory: [{ id: 5, oldStatus: null, newStatus: 0, notes: null, changedAt: days(-1) }] },
+];
+const packages = [
+  { id: 1, name: "Starter Presence", description: "Everything a small shop needs to stay visible.", durationMonths: 3, defaultPrice: 4500, isActive: true, items: [{ id: 1, marketingPackageId: 1, name: "Social posts", description: null, defaultQuantity: 24, isActive: true }, { id: 2, marketingPackageId: 1, name: "Stories", description: null, defaultQuantity: 36, isActive: true }] },
+  { id: 2, name: "Growth Pack", description: "Posts, reels and ads for steady growth.", durationMonths: 6, defaultPrice: 14000, isActive: true, items: [{ id: 3, marketingPackageId: 2, name: "Social posts", description: null, defaultQuantity: 60, isActive: true }, { id: 4, marketingPackageId: 2, name: "Reels", description: null, defaultQuantity: 18, isActive: true }, { id: 5, marketingPackageId: 2, name: "Ad campaigns", description: null, defaultQuantity: 6, isActive: true }] },
+];
+const subs = [{ id: 1, projectId: 1, marketingPackageId: 1, packageName: "Starter Presence", priceAtPurchase: 4500, startDate: days(-8), endDate: days(82), status: 0, items: [] }];
+const meetings = [{ id: 1, projectId: 1, clientProfileId: 1, proposedAt: days(3), status: 0, adminNotes: null, reviewedAt: null, createdAt: days(-1) }];
+const tracks = [{ id: 1, name: "Content & Design", description: null, isActive: true }, { id: 2, name: "Video", description: null, isActive: true }];
+const skills = [{ id: 1, name: "Copywriting", isActive: true, trackId: 1 }, { id: 2, name: "Graphic design", isActive: true, trackId: 1 }, { id: 3, name: "Video editing", isActive: true, trackId: 2 }];
+let freelancerProfile = { id: 1, firstName: "Omar", lastName: "Khaled", email: "freelancer@demo.com", title: "Content designer", about: "Five years designing social content for local brands.", trackId: 1, trackName: "Content & Design", skills: [{ skillId: 1, skillName: "Copywriting", proficiencyLevel: 2 }, { skillId: 2, skillName: "Graphic design", proficiencyLevel: 3 }] };
+let fStatus = { approvalStatus: 1, isAvailable: true };
+const pendingFreelancers = [{ id: 7, fullName: "Nour Adel", email: "nour@demo.com", title: "Video editor", trackName: "Video", createdAt: days(-1) }];
+const tasks = [
+  { id: 1, projectId: 1, trackId: 1, title: "Design 12 Ramadan post templates", description: "Create 12 on-brand post templates in Arabic and English for the Ramadan offer.", rewardAmount: 1800, status: 2, publishedDeadline: days(5), extensionDeadline: null, assignedFreelancerId: 1, isAssignedToMe: true, requiredSkills: [{ skillId: 2, skillName: "Graphic design" }], files: [], statusHistory: [] },
+  { id: 2, projectId: 1, trackId: 1, title: "Write captions for week 1", description: "Seven captions with hashtags.", rewardAmount: 700, status: 1, publishedDeadline: days(7), extensionDeadline: null, assignedFreelancerId: null, requiredSkills: [{ skillId: 1, skillName: "Copywriting" }], files: [], statusHistory: [] },
+  { id: 3, projectId: 1, trackId: 1, title: "Story highlight covers", description: "Six highlight covers.", rewardAmount: 500, status: 5, publishedDeadline: days(-3), extensionDeadline: null, assignedFreelancerId: 1, isAssignedToMe: true, requiredSkills: [], files: [], statusHistory: [] },
+];
+const offers = [{ id: 1, taskId: 2, freelancerProfileId: 1, status: 0, sentAt: days(-1), respondedAt: null, taskTitle: "Write captions for week 1", taskDescription: "Seven captions with hashtags for the first week of the campaign.", taskRewardAmount: 700, taskPublishedDeadline: days(7) }];
+const submissions = [{ id: 1, taskId: 3, submittedAt: days(-4), status: 1 }, { id: 2, taskId: 1, submittedAt: days(-1), status: 0 }];
+const ledger = [{ id: 1, freelancerProfileId: 1, taskId: 3, entryType: 0, amount: 500, reason: "Task completed: Story highlight covers", createdAt: days(-3) }];
+const tickets = [{ id: 1, createdByUserId: "u-client", subject: "Invoice question", status: 1, priority: 1, createdAt: days(-2), closedAt: null, messages: [{ id: 1, senderUserId: "u-client", messageText: "Can I get an invoice for the Ramadan campaign?", sentAt: days(-2), files: [] }, { id: 2, senderUserId: "u-admin", messageText: "Of course — we will send it by tomorrow.", sentAt: days(-1), files: [] }] }];
+const notifications = [
+  { id: 1, userId: "u-client", title: "New reply on your support ticket", message: "Support replied to “Invoice question”.", type: 3, isRead: false, createdAt: days(-1) },
+  { id: 2, userId: "u-free", title: "Task update", message: "Your delivery for “Story highlight covers” was approved.", type: 2, isRead: false, createdAt: days(-3) },
+];
+
+const send = (res, code, body, extra = {}) => {
+  res.writeHead(code, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "*", ...extra });
+  res.end(body === undefined ? "" : JSON.stringify(body));
+};
+const problem = (res, code, detail) => send(res, code, { title: detail, status: code, detail });
+const readBody = (req) => new Promise((r) => { let d = ""; req.on("data", (c) => (d += c)); req.on("end", () => { try { r(d ? JSON.parse(d) : {}); } catch { r({}); } }); });
+const paged = (items, q) => { const size = Number(q.get("PageSize") ?? 10), page = Number(q.get("PageNumber") ?? q.get("Page") ?? 1); return { items: items.slice((page - 1) * size, page * size), totalCount: items.length, pageNumber: page, pageSize: size, totalPages: Math.max(1, Math.ceil(items.length / size)) }; };
+const mkAuth = (u) => { const t = "t" + Math.random().toString(36).slice(2), r = "r" + Math.random().toString(36).slice(2); tokens.set(t, u.id); refresh.set(r, u.id); return { succeeded: true, data: { token: t, expiration: days(0.04), refreshToken: r, refreshTokenExpiration: days(7), user: { userId: u.id, email: u.email, fullName: u.fullName, roles: u.roles } }, errors: [] }; };
+
+http.createServer(async (req, res) => {
+  if (req.method === "OPTIONS") return send(res, 204);
+  const url = new URL(req.url, "http://x"); const p = url.pathname; const q = url.searchParams; const m = req.method;
+  const body = ["POST", "PUT", "PATCH"].includes(m) ? await readBody(req) : {};
+  const uid = tokens.get((req.headers.authorization ?? "").replace("Bearer ", "")); const me = users.find((u) => u.id === uid);
+  const role = me?.roles[0]; let x;
+
+  if (p === "/api/Auth/login") { const u = users.find((v) => v.email === String(body.email).toLowerCase() && v.password === body.password); return u ? send(res, 200, mkAuth(u)) : send(res, 400, { succeeded: false, data: null, errors: ["Invalid email or password."] }); }
+  if (p === "/api/Auth/register") { if (users.some((v) => v.email === String(body.email).toLowerCase())) return send(res, 400, { succeeded: false, errors: ["This email is already registered."] }); const u = { id: "u" + nid(), email: String(body.email).toLowerCase(), firstName: body.firstName, lastName: body.lastName, fullName: `${body.firstName} ${body.lastName}`, roles: [body.role], isActive: true, createdAt: now(), password: body.password }; users.push(u); return send(res, 200, { succeeded: true, data: null, errors: [] }); }
+  if (p === "/api/Auth/refresh") { const id = refresh.get(body.refreshToken); const u = users.find((v) => v.id === id); return u ? send(res, 200, mkAuth(u)) : send(res, 401, { succeeded: false, errors: ["expired"] }); }
+  if (p === "/api/Auth/logout") return send(res, 200, {});
+  if (!me) return problem(res, 401, "Unauthorized");
+
+  if (p === "/api/notifications/unread-count") return send(res, 200, { count: notifications.filter((n) => n.userId === uid && !n.isRead).length });
+  if (p === "/api/notifications" && m === "GET") return send(res, 200, notifications.filter((n) => n.userId === uid).reverse());
+  if (p === "/api/notifications/read-all") { notifications.forEach((n) => n.userId === uid && (n.isRead = true)); return send(res, 200, { count: 1 }); }
+  if ((x = p.match(/^\/api\/notifications\/(\d+)\/read$/))) { const n = notifications.find((v) => v.id === +x[1] && v.userId === uid); if (n) n.isRead = true; return n ? send(res, 204) : problem(res, 404, "Not found"); }
+  if (p === "/api/account/me") { if (m === "PUT") { Object.assign(me, { firstName: body.firstName, lastName: body.lastName, fullName: `${body.firstName} ${body.lastName}` }); } return send(res, 200, { id: me.id, firstName: me.firstName, lastName: me.lastName, fullName: me.fullName, email: me.email, phoneNumber: null }); }
+  if (p === "/api/account/change-password") return me.password === body.currentPassword ? (me.password = body.newPassword, send(res, 204)) : problem(res, 400, "Current password is incorrect.");
+
+  if (p === "/api/client-profile/profile") return clientProfiles[uid] ? send(res, 200, clientProfiles[uid]) : problem(res, 404, "No profile");
+  if (p === "/api/client-profile" && m === "POST") { clientProfiles[uid] = { id: nid(), ...body }; return send(res, 201, clientProfiles[uid]); }
+  if (p === "/api/services") return send(res, 200, services.filter((s) => s.isActive));
+  if (p === "/api/admin/services") { if (m === "POST") { const s = { id: nid(), isActive: true, ...body }; services.push(s); return send(res, 201, s); } return send(res, 200, services); }
+  if ((x = p.match(/^\/api\/admin\/services\/(\d+)$/)) && m === "PUT") { Object.assign(services.find((s) => s.id === +x[1]), body); return send(res, 200, {}); }
+
+  if (p === "/api/projects" && m === "GET") return send(res, 200, projects);
+  if (p === "/api/projects" && m === "POST") { const pr = { id: nid(), clientProfileId: 1, hasCustomization: false, status: 0, finalPrice: null, createdAt: now(), updatedAt: null, ...body, services: (body.services ?? []).map((s) => ({ id: nid(), serviceId: s.serviceId, serviceName: services.find((v) => v.id === s.serviceId)?.name ?? "Service", customizationDetails: s.customizationDetails })), statusHistory: [{ id: nid(), oldStatus: null, newStatus: 0, notes: null, changedAt: now() }] }; projects.push(pr); return send(res, 201, pr); }
+  if ((x = p.match(/^\/api\/(?:admin\/)?projects\/(\d+)$/))) { const pr = projects.find((v) => v.id === +x[1]); return pr ? send(res, 200, pr) : problem(res, 404, "Not found"); }
+  if (p === "/api/admin/projects") return send(res, 200, q.get("status") ? projects.filter((v) => v.status === +q.get("status")) : projects);
+  if ((x = p.match(/^\/api\/admin\/projects\/(\d+)\/status$/))) { const pr = projects.find((v) => v.id === +x[1]); if (body.newStatus !== pr.status + 1 && body.newStatus !== 5) return problem(res, 409, "Statuses move one step at a time."); pr.statusHistory.push({ id: nid(), oldStatus: pr.status, newStatus: body.newStatus, notes: body.notes, changedAt: now() }); pr.status = body.newStatus; if (body.finalPrice) pr.finalPrice = body.finalPrice; return send(res, 200, pr); }
+  if ((x = p.match(/^\/api\/projects\/(\d+)\/marketing$/))) { if (m === "POST") { const pk = packages.find((v) => v.id === body.marketingPackageId); if (subs.some((s) => s.projectId === +x[1] && s.marketingPackageId === pk.id && s.status === 0)) return problem(res, 409, "This project already has an active subscription to this package."); const s = { id: nid(), projectId: +x[1], marketingPackageId: pk.id, packageName: pk.name, priceAtPurchase: pk.defaultPrice, startDate: now(), endDate: days(30 * pk.durationMonths), status: 0, items: [] }; subs.push(s); return send(res, 201, s); } return send(res, 200, subs.filter((s) => s.projectId === +x[1])); }
+  if ((x = p.match(/^\/api\/projects\/(\d+)\/marketing\/(\d+)\/cancel$/))) { subs.find((s) => s.id === +x[2]).status = 2; return send(res, 204); }
+  if (p === "/api/marketing/packages") return send(res, 200, packages.filter((v) => v.isActive));
+  if (p === "/api/admin/marketing/packages") { if (m === "POST") { const v = { id: nid(), isActive: true, items: [], ...body }; packages.push(v); return send(res, 201, v); } return send(res, 200, packages); }
+  if ((x = p.match(/^\/api\/admin\/marketing\/packages\/(\d+)$/))) { const v = packages.find((k) => k.id === +x[1]); if (m === "DELETE") v.isActive = false; else if (m === "PUT") Object.assign(v, body); return send(res, m === "DELETE" ? 204 : 200, v); }
+  if ((x = p.match(/^\/api\/admin\/marketing\/packages\/(\d+)\/items$/))) { const v = packages.find((k) => k.id === +x[1]); v.items.push({ id: nid(), marketingPackageId: v.id, description: null, isActive: true, ...body }); return send(res, 201, v); }
+
+  if (p === "/api/meetings" && m === "GET") return send(res, 200, meetings);
+  if (p === "/api/meetings" && m === "POST") { const v = { id: nid(), clientProfileId: 1, status: 0, adminNotes: null, reviewedAt: null, createdAt: now(), ...body }; meetings.push(v); return send(res, 201, v); }
+  if (p === "/api/admin/meetings") return send(res, 200, meetings.filter((v) => v.status === +(q.get("status") ?? 0)));
+  if ((x = p.match(/^\/api\/admin\/meetings\/(\d+)\/review$/))) { const v = meetings.find((k) => k.id === +x[1]); Object.assign(v, { status: body.status, adminNotes: body.adminNotes, reviewedAt: now() }); notifications.push({ id: nid(), userId: "u-client", title: "Meeting reviewed", message: "Your meeting request has a reply.", type: 1, isRead: false, createdAt: now() }); return send(res, 200, v); }
+
+  if (p === "/api/support/tickets" && m === "GET") return send(res, 200, tickets.filter((t) => t.createdByUserId === uid));
+  if (p === "/api/support/tickets" && m === "POST") { const t = { id: nid(), createdByUserId: uid, subject: body.subject, status: 0, priority: body.priority, createdAt: now(), closedAt: null, messages: [{ id: nid(), senderUserId: uid, messageText: body.initialMessage, sentAt: now(), files: [] }] }; tickets.push(t); return send(res, 201, t); }
+  if (p === "/api/admin/support/tickets") return send(res, 200, q.get("status") ? tickets.filter((t) => t.status === +q.get("status")) : tickets);
+  if ((x = p.match(/^\/api\/support\/tickets\/(\d+)$/))) { const t = tickets.find((v) => v.id === +x[1] && (role === "Admin" || v.createdByUserId === uid)); return t ? send(res, 200, t) : problem(res, 404, "Not found"); }
+  if ((x = p.match(/^\/api\/support\/tickets\/(\d+)\/messages$/))) { const t = tickets.find((v) => v.id === +x[1]); t.messages.push({ id: nid(), senderUserId: uid, messageText: body.messageText, sentAt: now(), files: [] }); if (role === "Admin") { t.status = 1; notifications.push({ id: nid(), userId: t.createdByUserId, title: "New reply on your support ticket", message: `Support replied to “${t.subject}”.`, type: 3, isRead: false, createdAt: now() }); } return send(res, 201, t.messages.at(-1)); }
+  if ((x = p.match(/^\/api\/support\/tickets\/(\d+)\/close$/))) { const t = tickets.find((v) => v.id === +x[1]); t.status = 2; t.closedAt = now(); return send(res, 200, t); }
+  if ((x = p.match(/^\/api\/admin\/support\/tickets\/(\d+)\/status$/))) { const t = tickets.find((v) => v.id === +x[1]); t.status = body.status; return send(res, 200, t); }
+
+  if (p === "/api/FreelancerProfile/profile") { if (m === "PUT") { Object.assign(freelancerProfile, body); return send(res, 200, freelancerProfile); } return freelancerProfile ? send(res, 200, freelancerProfile) : problem(res, 404, "No profile"); }
+  if (p === "/api/FreelancerProfile/status") return send(res, 200, fStatus);
+  if (p === "/api/FreelancerProfile/availability") { fStatus.isAvailable = body.isAvailable; return send(res, 200, fStatus); }
+  if (p === "/api/Track/active" || p === "/api/Track/admin") return send(res, 200, tracks);
+  if ((x = p.match(/^\/api\/Skill\/(?:admin\/)?track\/(\d+)(?:\/active)?$/))) return send(res, 200, skills.filter((s) => s.trackId === +x[1]));
+  if (p === "/api/task-offers/my-limit") return send(res, 200, { monthlyLimit: 10, acceptedThisMonth: 3, remaining: 7 });
+  if (p === "/api/task-offers/my-offers") return send(res, 200, paged(offers, q));
+  if ((x = p.match(/^\/api\/task-offers\/(\d+)\/respond$/))) { const o = offers.find((v) => v.id === +x[1]); o.status = body.accept ? 1 : 2; if (body.accept) { const t = tasks.find((v) => v.id === o.taskId); t.status = 2; t.assignedFreelancerId = 1; t.isAssignedToMe = true; } return send(res, 200, { offer: o }); }
+  if (p === "/api/tasks/my-tasks") return send(res, 200, paged(tasks.filter((t) => t.isAssignedToMe), q));
+  if ((x = p.match(/^\/api\/tasks\/(\d+)$/))) { const t = tasks.find((v) => v.id === +x[1]); return t ? send(res, 200, t) : problem(res, 404, "Not found"); }
+  if ((x = p.match(/^\/api\/tasks\/(\d+)\/(files|revisions)$/))) return send(res, 200, []);
+  if ((x = p.match(/^\/api\/tasks\/(\d+)\/withdraw$/))) { const t = tasks.find((v) => v.id === +x[1]); t.status = 1; t.isAssignedToMe = false; return send(res, 200, {}); }
+  if (p === "/api/files") return send(res, 201, { id: nid(), originalFileName: "delivery.pdf", contentType: "application/pdf", sizeInBytes: 120000 });
+  if (p === "/api/submissions/mine") return send(res, 200, submissions);
+  if (p === "/api/submissions" && m === "POST") { const s = { id: nid(), taskId: body.taskId, submittedAt: now(), status: 0 }; submissions.push(s); tasks.find((v) => v.id === body.taskId).status = 3; return send(res, 201, s); }
+  if (p === "/api/finance/summary") return send(res, 200, { freelancerProfileId: 1, totalEarnings: 500, totalDeductions: 0, netBalance: 500 });
+  if (p === "/api/finance/ledger") return send(res, 200, ledger);
+
+  if (p === "/api/admin/tasks" && m === "GET") return send(res, 200, paged(q.get("Status") ? tasks.filter((t) => t.status === +q.get("Status")) : tasks, q));
+  if (p === "/api/admin/tasks" && m === "POST") { const t = { id: nid(), status: 0, extensionDeadline: null, assignedFreelancerId: null, requiredSkills: (body.requiredSkillIds ?? []).map((i) => ({ skillId: i, skillName: skills.find((s) => s.id === i)?.name })), files: [], statusHistory: [], ...body }; tasks.push(t); return send(res, 201, t); }
+  if ((x = p.match(/^\/api\/admin\/tasks\/(\d+)$/))) { const t = tasks.find((v) => v.id === +x[1]); if (m === "DELETE") { t.status = 6; return send(res, 204); } return t ? send(res, 200, t) : problem(res, 404, "Not found"); }
+  if ((x = p.match(/^\/api\/admin\/tasks\/(\d+)\/status$/))) { const t = tasks.find((v) => v.id === +x[1]); t.status = body.newStatus; return send(res, 200, t); }
+  if ((x = p.match(/^\/api\/admin\/tasks\/(\d+)\/eligible-freelancers$/))) return send(res, 200, [{ freelancerProfileId: 1, userId: "u-free", trackId: 1, acceptedThisMonth: 3, remainingThisMonth: 7 }]);
+  if ((x = p.match(/^\/api\/admin\/tasks\/(\d+)\/assignment$/))) { const t = tasks.find((v) => v.id === +x[1]); return t?.assignedFreelancerId ? send(res, 200, { freelancerProfileId: 1, status: t.status, assignedAt: days(-2) }) : problem(res, 404, "None"); }
+  if (p === "/api/admin/submissions") return send(res, 200, submissions);
+  if ((x = p.match(/^\/api\/admin\/submissions\/(\d+)\/files$/))) return send(res, 200, [{ fileId: 1, fileName: "highlight-covers.pdf", sizeInBytes: 340000, contentType: "application/pdf" }]);
+  if ((x = p.match(/^\/api\/admin\/submissions\/(\d+)\/review$/))) { const s = submissions.find((v) => v.id === +x[1]); s.status = body.decision === 0 ? 1 : body.decision === 1 ? 2 : 3; return send(res, 200, { id: nid(), decision: body.decision }); }
+  if (p === "/api/admin/freelancers/pending") return send(res, 200, pendingFreelancers);
+  if ((x = p.match(/^\/api\/admin\/freelancers\/(\d+)$/))) return send(res, 200, { id: 7, firstName: "Nour", lastName: "Adel", email: "nour@demo.com", title: "Video editor", about: "Short-form video editor with a focus on food brands.", trackId: 2, trackName: "Video", skills: [{ skillId: 3, skillName: "Video editing", proficiencyLevel: 2 }] });
+  if ((x = p.match(/^\/api\/admin\/freelancers\/(\d+)\/(approve|reject)$/))) { pendingFreelancers.splice(0); return send(res, 200, {}); }
+  if (p === "/api/admin/users") return send(res, 200, paged(users.filter((u) => (!q.get("Role") || u.roles.includes(q.get("Role"))) && (!q.get("Search") || (u.fullName + u.email).toLowerCase().includes(q.get("Search").toLowerCase()))).map(({ password, ...u }) => u), q));
+  if ((x = p.match(/^\/api\/admin\/users\/(.+)\/status$/))) { users.find((u) => u.id === decodeURIComponent(x[1])).isActive = body.isActive; return send(res, 204); }
+  return problem(res, 404, "Not found");
+}).listen(PORT, () => console.log(`Mock Al-Alamia API on http://localhost:${PORT}`));

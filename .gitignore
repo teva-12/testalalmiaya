@@ -370,3 +370,11 @@ TestResults/
 
 # User-uploaded files (never commit runtime uploads)
 **/wwwroot/uploads/
+
+publish/
+*.zip
+schema.sql
+deploy-api.ps1
+appsettings.Production.json
+**/wwwroot/uploads/
+*.tsbuildinfo

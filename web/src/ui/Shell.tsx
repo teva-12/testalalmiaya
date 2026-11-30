@@ -1,0 +1,99 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { api } from "../api/client";
+import { useAuth } from "../auth/AuthContext";
+import type { Role } from "../api/types";
+import { Logo } from "./Logo";
+import { IBell, IBox, ICal, IChat, IFolder, IHome, IList, IMega, IMenu, IMoney, IOffer, IOut, IShield, ITask, IUser, IUsers } from "./Icons";
+
+interface Item { to: string; label: string; icon: ReactNode; end?: boolean }
+interface Group { title?: string; items: Item[] }
+
+const NAV: Record<Role, Group[]> = {
+  Client: [{ items: [
+    { to: "/app/client", label: "My projects", icon: <IFolder />, end: true },
+    { to: "/app/client/marketing", label: "Marketing packages", icon: <IMega /> },
+    { to: "/app/client/meetings", label: "Meetings", icon: <ICal /> },
+    { to: "/app/support", label: "Support", icon: <IChat /> },
+  ] }],
+  Freelancer: [{ items: [
+    { to: "/app/freelancer", label: "Overview", icon: <IHome />, end: true },
+    { to: "/app/freelancer/offers", label: "Offers", icon: <IOffer /> },
+    { to: "/app/freelancer/tasks", label: "My tasks", icon: <ITask /> },
+    { to: "/app/freelancer/earnings", label: "Earnings", icon: <IMoney /> },
+    { to: "/app/freelancer/profile", label: "Profile", icon: <IUser /> },
+    { to: "/app/support", label: "Support", icon: <IChat /> },
+  ] }],
+  Admin: [
+    { items: [{ to: "/app/admin", label: "Overview", icon: <IHome />, end: true }] },
+    { title: "Work", items: [
+      { to: "/app/admin/projects", label: "Projects", icon: <IFolder /> },
+      { to: "/app/admin/tasks", label: "Tasks", icon: <ITask /> },
+      { to: "/app/admin/submissions", label: "Reviews", icon: <IShield /> },
+      { to: "/app/admin/meetings", label: "Meetings", icon: <ICal /> },
+    ] },
+    { title: "People", items: [
+      { to: "/app/admin/freelancers", label: "Freelancers", icon: <IUsers /> },
+      { to: "/app/admin/users", label: "Users", icon: <IUser /> },
+    ] },
+    { title: "Catalog", items: [
+      { to: "/app/admin/services", label: "Services", icon: <IBox /> },
+      { to: "/app/admin/marketing", label: "Marketing packages", icon: <IMega /> },
+    ] },
+    { title: "Help", items: [{ to: "/app/support", label: "Support queue", icon: <IChat /> }] },
+  ],
+};
+
+export function Shell() {
+  const { user, role, logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
+  const loc = useLocation();
+  const nav = useNavigate();
+
+  useEffect(() => { setOpen(false); }, [loc.pathname]);
+  useEffect(() => {
+    let alive = true;
+    const load = () => api.get<{ count: number }>("/api/notifications/unread-count").then((r) => alive && setUnread(r.count)).catch(() => {});
+    load();
+    const t = setInterval(load, 60_000);
+    return () => { alive = false; clearInterval(t); };
+  }, [loc.pathname]);
+
+  if (!role) return null;
+  return (
+    <div className="shell">
+      <aside className={`sidebar${open ? " open" : ""}`} aria-label="Main navigation">
+        <Logo to="/app" />
+        <nav className="nav">
+          {NAV[role].map((g, i) => (
+            <div key={i} style={{ display: "contents" }}>
+              {g.title && <div className="group">{g.title}</div>}
+              {g.items.map((it) => (
+                <NavLink key={it.to} to={it.to} end={it.end} className={({ isActive }) => (isActive ? "active" : "")}>{it.icon}<span>{it.label}</span></NavLink>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div style={{ marginTop: "auto" }}>
+          <NavLink to="/app/account" className="nav-link" style={{ display: "flex", gap: ".7rem", padding: ".65rem .8rem", color: "#c9d2ea", textDecoration: "none", alignItems: "center", minHeight: 44 }}><IUser /><span>Account</span></NavLink>
+          <button className="btn ghost sm" style={{ width: "100%", color: "#c9d2ea", borderColor: "rgba(255,255,255,.2)", marginTop: ".4rem" }} onClick={async () => { await logout(); nav("/", { replace: true }); }}><IOut size={16} /> Sign out</button>
+        </div>
+      </aside>
+      <div className="main">
+        <header className="topbar">
+          <button className="icon-btn menu-btn" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}><IMenu /></button>
+          <div className="spacer" />
+          <span className="muted small break" style={{ maxWidth: "40vw", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{user?.fullName}</span>
+          <span className="badge gold">{role}</span>
+          <Link to="/app/notifications" className="icon-btn" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}>
+            <IBell />{unread > 0 && <span className="count">{unread > 99 ? "99+" : unread}</span>}
+          </Link>
+        </header>
+        <main className="content" id="main"><Outlet /></main>
+      </div>
+      {open && <div className="scrim" style={{ display: "block", position: "fixed", inset: 0, zIndex: 40 }} onClick={() => setOpen(false)} />}
+    </div>
+  );
+}
+export { IList };
