@@ -3,14 +3,23 @@ import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { homeFor, useAuth } from "../../auth/AuthContext";
 import { safeRedirect } from "../../api/safe";
 import { Field } from "../../ui/Components";
-import { Logo } from "../../ui/Logo";
+import { Logo, Gate } from "../../ui/Logo";
 import { ApiError } from "../../api/client";
 
 function Frame({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
   return (
     <div className="public">
-      <div className="pub-nav"><Logo /><Link className="btn ghost sm" to="/">Back to home</Link></div>
-      <div className="auth-wrap"><div className="card auth-card stack"><div><h1 style={{ fontSize: "1.8rem" }}>{title}</h1><p className="muted">{sub}</p></div>{children}</div></div>
+      <div className="topline"><Logo sub="Your online presence, world-class" /><Link className="btn ghost sm" to="/">Home</Link></div>
+      <div className="split">
+        <section className="split-hero" aria-label="About Al-Alamia">
+          <span className="pillbadge">Al-Alamia Platform</span>
+          <h1>Go global. We take you there.</h1>
+          <p>We take your store, restaurant or café online and, at the same time, open real opportunities for talented freelancers.</p>
+          <div className="split-stats"><div><b>6</b><span>months of full management</span></div><div><b>24/7</b><span>project tracking</span></div><div><b>1</b><span>team for everything</span></div></div>
+          <div className="ghost-mark"><Gate /></div>
+        </section>
+        <section className="split-form"><div className="card auth-card stack"><div><h1 style={{ fontSize: "1.9rem" }}>{title}</h1><p className="muted">{sub}</p></div>{children}</div></section>
+      </div>
     </div>
   );
 }
@@ -29,7 +38,7 @@ export function Login() {
     catch (x) { setErr(msg(x)); } finally { setBusy(false); }
   };
   return (
-    <Frame title="Welcome back" sub="Sign in to continue.">
+    <Frame title="Sign in" sub="Use your email to start your road to global">
       <form className="stack" onSubmit={submit} noValidate>
         <Field id="email" label="Email"><input id="email" className="input" type="email" autoComplete="username" required maxLength={256} value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
         <Field id="password" label="Password"><input id="password" className="input" type="password" autoComplete="current-password" required maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} /></Field>

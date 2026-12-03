@@ -44,6 +44,7 @@ const tasks = [
 const offers = [{ id: 1, taskId: 2, freelancerProfileId: 1, status: 0, sentAt: days(-1), respondedAt: null, taskTitle: "Write captions for week 1", taskDescription: "Seven captions with hashtags for the first week of the campaign.", taskRewardAmount: 700, taskPublishedDeadline: days(7) }];
 const submissions = [{ id: 1, taskId: 3, submittedAt: days(-4), status: 1 }, { id: 2, taskId: 1, submittedAt: days(-1), status: 0 }];
 const ledger = [{ id: 1, freelancerProfileId: 1, taskId: 3, entryType: 0, amount: 500, reason: "Task completed: Story highlight covers", createdAt: days(-3) }];
+const portfolio = [{ id: 900, title: "Cafe rebrand", description: "Logo and social kit for a local cafe.", projectUrl: "https://example.com/cafe", isPublished: true, createdAt: days(-20), updatedAt: null, files: [] }];
 const tickets = [{ id: 1, createdByUserId: "u-client", subject: "Invoice question", status: 1, priority: 1, createdAt: days(-2), closedAt: null, messages: [{ id: 1, senderUserId: "u-client", messageText: "Can I get an invoice for the Ramadan campaign?", sentAt: days(-2), files: [] }, { id: 2, senderUserId: "u-admin", messageText: "Of course — we will send it by tomorrow.", sentAt: days(-1), files: [] }] }];
 const notifications = [
   { id: 1, userId: "u-client", title: "New reply on your support ticket", message: "Support replied to “Invoice question”.", type: 3, isRead: false, createdAt: days(-1) },
@@ -113,6 +114,22 @@ http.createServer(async (req, res) => {
   if (p === "/api/FreelancerProfile/profile") { if (m === "PUT") { Object.assign(freelancerProfile, body); return send(res, 200, freelancerProfile); } return freelancerProfile ? send(res, 200, freelancerProfile) : problem(res, 404, "No profile"); }
   if (p === "/api/FreelancerProfile/status") return send(res, 200, fStatus);
   if (p === "/api/FreelancerProfile/availability") { fStatus.isAvailable = body.isAvailable; return send(res, 200, fStatus); }
+  if (p === "/api/Track" && m === "POST") { tracks.push({ id: nid(), name: body.name, description: body.description, isActive: true }); return send(res, 200, { succeeded: true, errors: [] }); }
+  if ((x = p.match(/^\/api\/Track\/(\d+)$/)) && m === "PUT") { Object.assign(tracks.find((t) => t.id === +x[1]), body); return send(res, 200, { succeeded: true, errors: [] }); }
+  if ((x = p.match(/^\/api\/(Track|Skill)\/(\d+)\/(activate|deactivate)$/))) { const l = x[1] === "Track" ? tracks : skills; const o = l.find((t) => t.id === +x[2]); if (o) o.isActive = x[3] === "activate"; return send(res, 200, { succeeded: true, errors: [] }); }
+  if (p === "/api/Skill/admin") return send(res, 200, skills);
+  if (p === "/api/Skill" && m === "POST") { skills.push({ id: nid(), name: body.name, description: body.description, isActive: true, trackId: 0 }); return send(res, 200, { succeeded: true, errors: [] }); }
+  if ((x = p.match(/^\/api\/Skill\/(\d+)$/)) && m === "PUT") { Object.assign(skills.find((t) => t.id === +x[1]), body); return send(res, 200, { succeeded: true, errors: [] }); }
+  if ((x = p.match(/^\/api\/Skill\/track\/(\d+)\/(\d+)$/))) { const sk = skills.find((t) => t.id === +x[2]); if (sk) sk.trackId = m === "DELETE" ? 0 : +x[1]; return send(res, 200, { succeeded: true, errors: [] }); }
+  if (p === "/api/FreelancerProfile/change-track" && m === "PATCH") { Object.assign(freelancerProfile, { trackId: body.trackId, trackName: tracks.find((t) => t.id === body.trackId)?.name }); return send(res, 200, { succeeded: true, errors: [] }); }
+  if (p === "/api/freelancer/portfolio" && m === "GET") return send(res, 200, portfolio);
+  if (p === "/api/freelancer/portfolio" && m === "POST") { portfolio.push({ id: nid(), ...body, isPublished: false, createdAt: now(), updatedAt: null, files: [] }); return send(res, 200, { succeeded: true, errors: [] }); }
+  if ((x = p.match(/^\/api\/freelancer\/portfolio\/(\d+)(?:\/(publish|unpublish|files)(?:\/(\d+))?)?$/))) { const i = portfolio.findIndex((t) => t.id === +x[1]); const it = portfolio[i]; if (!it) return problem(res, 404, "Not found");
+    if (x[2] === "publish" || x[2] === "unpublish") it.isPublished = x[2] === "publish";
+    else if (x[2] === "files" && m === "POST") (body.fileIds ?? []).forEach((f) => it.files.push({ fileId: f, originalFileName: "work-sample.pdf", fileUrl: "", displayOrder: it.files.length }));
+    else if (x[2] === "files" && m === "DELETE") it.files = it.files.filter((f) => f.fileId !== +x[3]);
+    else if (m === "PUT") Object.assign(it, body); else if (m === "DELETE") portfolio.splice(i, 1);
+    return send(res, 200, { succeeded: true, errors: [] }); }
   if (p === "/api/Track/active" || p === "/api/Track/admin") return send(res, 200, tracks);
   if ((x = p.match(/^\/api\/Skill\/(?:admin\/)?track\/(\d+)(?:\/active)?$/))) return send(res, 200, skills.filter((s) => s.trackId === +x[1]));
   if (p === "/api/task-offers/my-limit") return send(res, 200, { monthlyLimit: 10, acceptedThisMonth: 3, remaining: 7 });

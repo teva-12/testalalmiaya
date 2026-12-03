@@ -58,3 +58,7 @@ export interface NotificationItem { id: number; title: string; message: string; 
 
 export interface UserAccount { id: string; fullName: string; email: string; isActive: boolean; roles: string[]; createdAt: string }
 export interface AccountMe { id: string; firstName: string; lastName: string; fullName: string; email: string; phoneNumber: string | null }
+
+export interface PortfolioFile { fileId: number; originalFileName: string; fileUrl: string; displayOrder: number }
+export interface PortfolioItem { id: number; title: string; description: string; projectUrl: string | null; isPublished: boolean; createdAt: string; updatedAt: string | null; files: PortfolioFile[] }
+export interface BlockItem { id: number; freelancerProfileId: number; taskId: number | null; reason: string; startedAt: string; endsAt: string }

@@ -1,13 +1,12 @@
 import { useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { api } from "../../api/client";
+import { api, checkUpload } from "../../api/client";
 import { intParam } from "../../api/safe";
 import { TaskStatus, type FileDto, type Revision, type Submission, type TaskDetails, type TaskFile } from "../../api/types";
 import { Async, Badge, ErrorBox, Modal, PageHead, useAction, useAsync } from "../../ui/Components";
 import { fmtDate, fmtDateTime, fmtMoney, fmtSize, submissionStatus, taskStatus } from "../../ui/format";
 import { useToast } from "../../ui/toast";
 
-const MAX_BYTES = 10 * 1024 * 1024;
 
 export default function TaskView() {
   const id = intParam(useParams().id);
@@ -59,7 +58,7 @@ function SubmitModal({ taskId, onClose, onDone }: { taskId: number; onClose: () 
   const pick = async (list: FileList | null) => {
     if (!list?.length) return;
     const f = list[0];
-    if (f.size > MAX_BYTES) { toast("Files must be 10 MB or smaller.", true); return; }
+    try { checkUpload(f); } catch (e) { toast((e as Error).message, true); if (inp.current) inp.current.value = ""; return; }
     setUp(true);
     const res = await u.run(() => api.upload<FileDto>("/api/files", f));
     if (res) setFiles((x) => [...x, res]);

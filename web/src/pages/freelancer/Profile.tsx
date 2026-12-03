@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api, ApiError } from "../../api/client";
 import type { FreelancerDetails, FreelancerStatus, Skill, Track } from "../../api/types";
 import { ApprovalStatus } from "../../api/types";
-import { Async, Badge, CheckGroup, ErrorBox, Field, PageHead, useAction, useAsync } from "../../ui/Components";
+import { Async, Badge, CheckGroup, ErrorBox, Field, Modal, PageHead, useAction, useAsync } from "../../ui/Components";
 import { approvalLabel } from "../../ui/format";
 import { useToast } from "../../ui/toast";
 
@@ -45,6 +45,7 @@ function Edit({ p, status, onSaved }: { p: FreelancerDetails; status: Freelancer
   const [skills, setSkills] = useState<number[]>(p.skills.map((s) => s.skillId));
   const [avail, setAvail] = useState(status?.isAvailable ?? false);
   useEffect(() => setAvail(status?.isAvailable ?? false), [status]);
+  const [change, setChange] = useState(false);
   const a = useAction(); const b = useAction(); const toast = useToast();
   const save = (e: FormEvent) => { e.preventDefault(); a.run(async () => { await api.put("/api/FreelancerProfile/profile", { ...f, profileImageUrl: null, skillIds: skills }); toast("Profile updated."); onSaved(); }); };
   return (
@@ -56,13 +57,29 @@ function Edit({ p, status, onSaved }: { p: FreelancerDetails; status: Freelancer
           <Field id="f1" label="First name"><input id="f1" className="input" required maxLength={50} value={f.firstName} onChange={(e) => setF({ ...f, firstName: e.target.value })} /></Field>
           <Field id="f2" label="Last name"><input id="f2" className="input" required maxLength={50} value={f.lastName} onChange={(e) => setF({ ...f, lastName: e.target.value })} /></Field>
         </div>
-        <p className="muted small">Track: <strong>{p.trackName}</strong></p>
+        <div className="row between"><p className="muted small" style={{ margin: 0 }}>Track: <strong>{p.trackName}</strong></p><button type="button" className="btn ghost sm" onClick={() => setChange(true)}>Change track</button></div>
         <Field id="f3" label="Professional title"><input id="f3" className="input" required maxLength={150} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
         <Field id="f4" label="About you"><textarea id="f4" className="input" required maxLength={2000} value={f.about} onChange={(e) => setF({ ...f, about: e.target.value })} /></Field>
         <div className="field"><label>Skills</label><SkillPicker trackId={p.trackId} value={skills} onChange={setSkills} /></div>
         <ErrorBox error={a.error || b.error} />
         <button className="btn gold" disabled={a.busy || skills.length === 0}>Save changes</button>
       </form>
+      {change && <ChangeTrack current={p.trackId} onClose={() => setChange(false)} onDone={() => { setChange(false); onSaved(); }} />}
     </div>
+  );
+}
+
+function ChangeTrack({ current, onClose, onDone }: { current: number; onClose: () => void; onDone: () => void }) {
+  const tracks = useAsync(() => api.get<Track[]>("/api/Track/active"));
+  const [trackId, setTrackId] = useState<number | null>(null); const [skills, setSkills] = useState<number[]>([]);
+  const a = useAction(); const toast = useToast();
+  return (
+    <Modal title="Change track" onClose={onClose}><div className="stack">
+      <p className="muted small">Changing your track sends your profile back to the team for approval, and you will not receive offers until it is approved.</p>
+      <Field id="ct" label="New track"><Async state={tracks}>{(t) => <select id="ct" className="input" value={trackId ?? ""} onChange={(e) => { setTrackId(e.target.value ? Number(e.target.value) : null); setSkills([]); }}><option value="">Select a track</option>{t.filter((x) => x.id !== current).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}</Async></Field>
+      <div className="field"><label>Skills in the new track</label><SkillPicker trackId={trackId} value={skills} onChange={setSkills} /></div>
+      <ErrorBox error={a.error} />
+      <button className="btn gold" disabled={a.busy || !trackId || skills.length === 0} onClick={() => a.run(async () => { await api.patch("/api/FreelancerProfile/change-track", { trackId, skillIds: skills }); toast("Track change sent for approval."); onDone(); })}>Send for approval</button>
+    </div></Modal>
   );
 }

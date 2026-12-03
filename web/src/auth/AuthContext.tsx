@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { api, saveTokens, session } from "../api/client";
+import { api, ApiError, saveTokens, session } from "../api/client";
 import type { AuthResponse, AuthResult, Role, UserDto } from "../api/types";
 
 interface AuthState {
@@ -33,9 +33,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!rt) { setReady(true); return; }
     api.public<AuthResult>("POST", "/api/Auth/refresh", { refreshToken: rt })
       .then((r) => { if (r.succeeded && r.data) { saveTokens(r.data); setUser(r.data.user); } else session.setRefresh(null); })
-      .catch(() => session.setRefresh(null))
+      .catch((e) => { if (!(e instanceof ApiError) || e.status < 500) session.setRefresh(null); })
       .finally(() => setReady(true));
   }, []);
+
+  // Auto sign-out after 30 minutes without activity (shared computers, forgotten tabs).
+  useEffect(() => {
+    if (!user) return;
+    const IDLE_MS = 30 * 60 * 1000;
+    let t = window.setTimeout(out, IDLE_MS);
+    function out() { session.setAccess(null); session.setRefresh(null); setUser(null); }
+    const bump = () => { window.clearTimeout(t); t = window.setTimeout(out, IDLE_MS); };
+    const ev = ["pointerdown", "keydown", "scroll", "visibilitychange"] as const;
+    ev.forEach((e) => window.addEventListener(e, bump, { passive: true }));
+    return () => { window.clearTimeout(t); ev.forEach((e) => window.removeEventListener(e, bump)); };
+  }, [user]);
 
   const login = useCallback(async (email: string, password: string) => apply(await api.public<AuthResult>("POST", "/api/Auth/login", { email, password })), []);
   const register = useCallback(async (p: { firstName: string; lastName: string; email: string; password: string; role: string }) => {

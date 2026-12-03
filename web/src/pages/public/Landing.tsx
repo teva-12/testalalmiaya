@@ -13,7 +13,7 @@ export default function Landing() {
     <div className="public">
       <header className="hero">
         <div className="pub-nav" style={{ position: "relative", zIndex: 2 }}>
-          <span style={{ color: "#fff" }}><Logo /></span>
+          <Logo onDark sub="Your online presence, world-class" />
           <div className="row"><Link className="btn ghost" style={{ color: "#fff", borderColor: "rgba(255,255,255,.35)" }} to="/login">Sign in</Link><Link className="btn gold" to="/register">Get started</Link></div>
         </div>
         <div className="arch-pattern" style={{ position: "absolute", inset: 0, opacity: .9 }} aria-hidden="true" />

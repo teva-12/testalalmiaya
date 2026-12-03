@@ -7,7 +7,7 @@ const REFRESH_KEY = "alealamia.rt";
 /** Access token lives in memory only: it never touches localStorage, so an injected script cannot read it from storage. */
 let accessToken: string | null = null;
 let onSessionExpired: (() => void) | null = null;
-let refreshing: Promise<boolean> | null = null;
+let refreshing: Promise<boolean | "offline"> | null = null;
 
 export const session = {
   setAccess(t: string | null) { accessToken = t; },
@@ -41,7 +41,7 @@ function extractMessage(body: unknown, status: number): { message: string; detai
     if (Array.isArray(errors)) list.push(...errors.filter((e): e is string => typeof e === "string"));
     else if (errors && typeof errors === "object")
       for (const v of Object.values(errors as Record<string, unknown>)) if (Array.isArray(v)) list.push(...v.filter((e): e is string => typeof e === "string"));
-    const msg = typeof detail === "string" && detail ? detail : list[0] ?? (typeof title === "string" && status < 500 ? title : generic);
+    const msg = status < 500 && typeof detail === "string" && detail ? detail : list[0] ?? (typeof title === "string" && status < 500 ? title : generic);
     return { message: msg, details: list };
   }
   return { message: generic, details: [] };
@@ -53,19 +53,21 @@ async function rawFetch(path: string, init: RequestInit, auth: boolean): Promise
   return fetch(`${API_URL}${path}`, { ...init, headers, credentials: "omit", referrerPolicy: "no-referrer" });
 }
 
-async function tryRefresh(): Promise<boolean> {
+/** true = refreshed, false = the server rejected the refresh token, "offline" = could not reach the server (keep the session). */
+async function tryRefresh(): Promise<boolean | "offline"> {
   const rt = session.getRefresh();
   if (!rt) return false;
   if (!refreshing) {
     refreshing = (async () => {
       try {
         const res = await rawFetch("/api/Auth/refresh", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ refreshToken: rt }) }, false);
+        if (res.status >= 500) return "offline";
         if (!res.ok) return false;
         const body = (await res.json()) as AuthResult;
         if (!body.succeeded || !body.data) return false;
         saveTokens(body.data);
         return true;
-      } catch { return false; } finally { refreshing = null; }
+      } catch { return "offline"; } finally { refreshing = null; }
     })();
   }
   return refreshing;
@@ -83,8 +85,11 @@ async function request<T>(method: string, path: string, body?: unknown, opts: { 
   try { res = await rawFetch(path, init, auth); }
   catch { throw new ApiError(0, "We could not reach the server. Check your connection and try again."); }
 
-  if (res.status === 401 && auth && (await tryRefresh())) res = await rawFetch(path, init, auth);
-  if (res.status === 401 && auth) { onSessionExpired?.(); }
+  if (res.status === 401 && auth) {
+    const r = await tryRefresh();
+    if (r === true) res = await rawFetch(path, init, auth);
+    if (r === false || (r === true && res.status === 401)) onSessionExpired?.();
+  }
 
   if (res.status === 204) return undefined as T;
   let data: unknown = null;
@@ -100,12 +105,12 @@ export const api = {
   put: <T,>(path: string, body?: unknown) => request<T>("PUT", path, body ?? {}),
   patch: <T,>(path: string, body?: unknown) => request<T>("PATCH", path, body ?? {}),
   del: <T,>(path: string) => request<T>("DELETE", path),
-  upload: <T,>(path: string, file: File) => { const f = new FormData(); f.append("file", file); return request<T>("POST", path, undefined, { form: f }); },
+  upload: <T,>(path: string, file: File) => { checkUpload(file); const f = new FormData(); f.append("file", file); return request<T>("POST", path, undefined, { form: f }); },
   public: <T,>(method: string, path: string, body: unknown) => request<T>(method, path, body, { auth: false }),
   /** Authenticated download: the token goes in a header, never in the URL. */
   async download(path: string, fallbackName: string) {
     let res = await rawFetch(path, { method: "GET" }, true);
-    if (res.status === 401 && (await tryRefresh())) res = await rawFetch(path, { method: "GET" }, true);
+    if (res.status === 401 && (await tryRefresh()) === true) res = await rawFetch(path, { method: "GET" }, true);
     if (!res.ok) throw new ApiError(res.status, extractMessage(null, res.status).message);
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
@@ -125,3 +130,12 @@ function qs(q?: Record<string, string | number | boolean | undefined | null>) {
 }
 
 export function safeFileName(n: string) { return n.replace(/[^\w.\- ]+/g, "_").slice(0, 120) || "download"; }
+
+export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const ALLOWED_EXT = /\.(png|jpe?g|webp|gif|pdf|docx?|xlsx?|pptx?|txt|csv|zip|rar|mp4|mov|svg|fig|psd|ai)$/i;
+/** Client-side pre-check (the server still validates): size and extension allowlist. */
+export function checkUpload(file: File) {
+  if (file.size === 0) throw new ApiError(0, "That file is empty.");
+  if (file.size > MAX_UPLOAD_BYTES) throw new ApiError(0, "Files must be 10 MB or smaller.");
+  if (!ALLOWED_EXT.test(file.name)) throw new ApiError(0, "That file type is not allowed.");
+}

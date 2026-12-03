@@ -1,6 +1,6 @@
 # Al-Alamia Web (العالمية) — React frontend
 
-Standalone React + TypeScript + Vite frontend for the Al-Alamia API. Lives in its **own repo/folder**, not in the backend repo.
+Uses the official brand assets in `public/brand`. Standalone React + TypeScript + Vite frontend for the Al-Alamia API. Lives in its **own repo/folder**, not in the backend repo.
 
 ## Run (3 steps)
 1. **Backend** (http://localhost:5116). In the API's `appsettings.Development.json` add:
@@ -21,6 +21,11 @@ Public: landing, login, register. Client: projects, new project, project details
 - Downloads via fetch+blob with the token in a header (never in a URL).
 - Route params validated as ints; redirects restricted to `/app/...`; external links validated (http/https only).
 - No `dangerouslySetInnerHTML`/`eval`; strict CSP injected at build time; `public/_headers` sets nosniff, frame deny, no-referrer, HSTS.
+- Fonts (Inter, IBM Plex Sans Arabic) are self-hosted: CSP allows `'self'` only, no third-party requests.
+- 5xx error details are never shown; a network blip does not sign the user out; 30 min idle → auto sign-out.
+- Upload pre-check (size + extension allowlist); error boundary; build fails if `VITE_API_URL` is not https (or localhost).
+- `npm audit`: 0 vulnerabilities (react-router 7, vite 6).
+- Known trade-off: the refresh token sits in sessionStorage (survives reload, readable by XSS). The CSP is the mitigation; the stronger option is an httpOnly cookie, which needs a backend change.
 - Real protection is still server-side (roles/ownership checks in the API).
 
 ## Build / host
