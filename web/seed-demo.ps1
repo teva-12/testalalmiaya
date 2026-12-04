@@ -4,7 +4,7 @@ param([Parameter(Mandatory)][string]$Api,[Parameter(Mandatory)][string]$Email,[P
 $ErrorActionPreference = "Stop"
 $Api = $Api.TrimEnd('/')
 $r = Invoke-RestMethod "$Api/api/Auth/login" -Method Post -ContentType "application/json" -Body (@{email=$Email;password=$Password}|ConvertTo-Json)
-$h = @{Authorization="Bearer $($r.token)"}
+$h = @{Authorization="Bearer $($r.data.token)"}
 function Post($p,$b){ Invoke-RestMethod "$Api$p" -Method Post -Headers $h -ContentType "application/json" -Body ($b|ConvertTo-Json -Depth 5) }
 function Get($p){ Invoke-RestMethod "$Api$p" -Headers $h }
 $tracks = @{
