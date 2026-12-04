@@ -59,11 +59,11 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[] = []) {
 }
 
 export function Async<T>({ state, children, empty }: { state: { data: T | null; error: unknown; loading: boolean }; children: (d: T) => ReactNode; empty?: (d: T) => boolean }) {
-  if (state.loading && !state.data) return <Spinner />;
-  if (state.error && !state.data) return <ErrorBox error={state.error} />;
-  if (!state.data) return null;
+  if (state.loading && state.data == null) return <Spinner />;
+  if (state.error && state.data == null) return <ErrorBox error={state.error} />;
   void empty;
-  return <>{children(state.data)}</>;
+  // A loaded `null` is a valid answer (e.g. "no profile yet"); callers that can get it handle it.
+  return <>{children(state.data as T)}</>;
 }
 
 /** Runs an action with busy/error state so buttons can disable themselves. */
