@@ -23,3 +23,20 @@ Read the change list, then run it again without `-WhatIf`. The script type-check
 ## After every publish
 
 Sign in as each of the three roles, refresh the page (the session must survive), and run the smoke path in `docs/QA-CHECKLIST.md`.
+
+## Publishing the web from GitHub
+
+The `web-deploy` workflow runs Web Deploy from GitHub, so nobody needs the password on their machine.
+
+One time, in the repository: Settings, Secrets and variables, Actions, New repository secret. Create four:
+
+| Secret | Value |
+|---|---|
+| `API_URL` | the API address, https, no trailing slash |
+| `WD_SITE` | the web site's ID (`siteXXXXX`) from the Visual Studio access card |
+| `WD_URL` | the Web Deploy publishing URL from the same card (port 8172) |
+| `WD_PASSWORD` | the Web Deploy password from the same card |
+
+Then Settings, Environments, New environment `production`, and add Required reviewers (Person 1). Every run waits for that approval.
+
+To publish: Actions, web-deploy, Run workflow. Leave **dry run** ticked the first time and read the change list in the log. Run it again with dry run unticked to publish.

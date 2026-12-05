@@ -1,0 +1,54 @@
+name: web-deploy
+# Publishes the web app to MonsterASP with Web Deploy.
+# Starts only by hand (Actions tab, Run workflow). "dry_run" is on by default: it lists what would
+# change without touching the site. Switch it off for the real publish.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "List the changes only, do not publish"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: web-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: windows-latest
+    environment: production
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+        env:
+          VITE_API_URL: ${{ secrets.API_URL }}
+      - name: Web Deploy
+        shell: pwsh
+        env:
+          WD_PASSWORD: ${{ secrets.WD_PASSWORD }}
+          WD_SITE: ${{ secrets.WD_SITE }}
+          WD_URL: ${{ secrets.WD_URL }}
+        run: |
+          $msdeploy = "C:\Program Files (x86)\IIS\Microsoft Web Deploy V3\msdeploy.exe"
+          if (-not (Test-Path $msdeploy)) { throw "Web Deploy V3 is not on this runner." }
+          $a = @(
+            "-verb:sync",
+            "-source:contentPath=`"$PWD\dist`"",
+            "-dest:contentPath=`"$env:WD_SITE`",computerName=`"$env:WD_URL`",userName=`"$env:WD_SITE`",password=`"$env:WD_PASSWORD`",authtype=`"Basic`",includeAcls=`"False`"",
+            "-allowUntrusted", "-disableLink:AppPoolExtension", "-disableLink:ContentExtension", "-disableLink:CertificateExtension",
+            "-enableRule:DoNotDeleteRule"
+          )
+          if ("${{ inputs.dry_run }}" -eq "true") { $a += "-whatif" }
+          & $msdeploy @a
+          if ($LASTEXITCODE -ne 0) { throw "msdeploy failed with exit code $LASTEXITCODE" }
