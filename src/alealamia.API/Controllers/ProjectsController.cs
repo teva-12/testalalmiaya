@@ -19,11 +19,13 @@ public class ProjectsController : ControllerBase
 {
     private readonly IProjectService _projects;
     private readonly IClientProfileService _clientProfiles;
+    private readonly IAdminNotifier _adminNotifier;
 
-    public ProjectsController(IProjectService projects, IClientProfileService clientProfiles)
+    public ProjectsController(IProjectService projects, IClientProfileService clientProfiles, IAdminNotifier adminNotifier)
     {
         _projects = projects;
         _clientProfiles = clientProfiles;
+        _adminNotifier = adminNotifier;
     }
 
     [HttpPost]
@@ -32,6 +34,8 @@ public class ProjectsController : ControllerBase
         dto.ClientProfileId = await _clientProfiles.GetClientProfileIdAsync(User);
 
         var created = await _projects.CreateAsync(dto);
+        await _adminNotifier.NotifyAdminsAsync("New project request",
+            $"A client requested a new project: \"{created.Title}\" (#{created.Id}).", NotificationType.ProjectUpdate);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 

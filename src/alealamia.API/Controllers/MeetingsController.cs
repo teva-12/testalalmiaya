@@ -17,12 +17,14 @@ public class MeetingsController : ControllerBase
     private readonly IMeetingService _meetings;
     private readonly IProjectService _projects;
     private readonly IClientProfileService _clientProfiles;
+    private readonly IAdminNotifier _adminNotifier;
 
-    public MeetingsController(IMeetingService meetings, IProjectService projects, IClientProfileService clientProfiles)
+    public MeetingsController(IMeetingService meetings, IProjectService projects, IClientProfileService clientProfiles, IAdminNotifier adminNotifier)
     {
         _meetings = meetings;
         _projects = projects;
         _clientProfiles = clientProfiles;
+        _adminNotifier = adminNotifier;
     }
 
     [HttpPost]
@@ -36,6 +38,8 @@ public class MeetingsController : ControllerBase
         dto.ClientProfileId = clientProfileId;
 
         var created = await _meetings.CreateAsync(dto);
+        await _adminNotifier.NotifyAdminsAsync("New meeting request",
+            $"A client asked for a meeting on project #{dto.ProjectId}.", NotificationType.ProjectUpdate);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 

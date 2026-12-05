@@ -2,6 +2,7 @@ using alealamia.API.Helpers.Extensions;
 using alealamia.Application.DTOs.Freelancer;
 using alealamia.Application.Interfaces.Services;
 using alealamia.Domain.Constants;
+using alealamia.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,11 +14,14 @@ namespace alealamia.API.Controllers
     public class FreelancerProfileController : ControllerBase
     {
         private readonly IFreelancerProfileService _freelancerProfileService;
+        private readonly IAdminNotifier _adminNotifier;
 
         public FreelancerProfileController(
-            IFreelancerProfileService freelancerProfileService)
+            IFreelancerProfileService freelancerProfileService,
+            IAdminNotifier adminNotifier)
         {
             _freelancerProfileService = freelancerProfileService;
+            _adminNotifier = adminNotifier;
         }
 
         [HttpPost]
@@ -31,6 +35,9 @@ namespace alealamia.API.Controllers
 
             if (!result.Succeeded)
                 return BadRequest(result);
+
+            await _adminNotifier.NotifyAdminsAsync("Freelancer waiting for approval",
+                "A freelancer completed their profile and is waiting for approval.", NotificationType.General);
 
             return Ok(new
             {
@@ -84,6 +91,9 @@ namespace alealamia.API.Controllers
 
             if (!result.Succeeded)
                 return BadRequest(result);
+
+            await _adminNotifier.NotifyAdminsAsync("Track change needs approval",
+                "A freelancer changed their track and is waiting for approval.", NotificationType.General);
 
             return Ok(new
             {

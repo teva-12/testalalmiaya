@@ -20,12 +20,14 @@ public class SupportTicketsController : ControllerBase
     private readonly ISupportDeskService _desk;
     private readonly IFileService _files;
     private readonly INotificationService _notifications;
+    private readonly IAdminNotifier _adminNotifier;
 
-    public SupportTicketsController(ISupportDeskService desk, IFileService files, INotificationService notifications)
+    public SupportTicketsController(ISupportDeskService desk, IFileService files, INotificationService notifications, IAdminNotifier adminNotifier)
     {
         _desk = desk;
         _files = files;
         _notifications = notifications;
+        _adminNotifier = adminNotifier;
     }
 
     private bool IsAdmin => User.IsInRole(AppRoles.Admin);
@@ -35,6 +37,8 @@ public class SupportTicketsController : ControllerBase
     public async Task<ActionResult<SupportTicketDto>> Open([FromBody] OpenSupportTicketRequest request)
     {
         var ticket = await _desk.OpenAsync(User.GetUserId(), request);
+        await _adminNotifier.NotifyAdminsAsync("New support ticket",
+            $"{(User.IsInRole(AppRoles.Freelancer) ? "A freelancer" : "A client")} opened a ticket: \"{ticket.Subject}\".", NotificationType.SupportReply);
         return CreatedAtAction(nameof(GetById), new { id = ticket.Id }, ticket);
     }
 
@@ -66,6 +70,11 @@ public class SupportTicketsController : ControllerBase
                         $"Support replied to \"{ticket.Subject}\".", NotificationType.SupportReply);
             }
             catch { /* notification is secondary */ }
+        }
+        else
+        {
+            await _adminNotifier.NotifyAdminsAsync("New message on a support ticket",
+                $"The user replied on support ticket #{id}.", NotificationType.SupportReply);
         }
 
         return CreatedAtAction(nameof(GetById), new { id }, message);

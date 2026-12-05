@@ -97,6 +97,7 @@ public static class DependencyInjection
         services.AddScoped<IFreelancerProfileRepository, FreelancerProfileRepository>();
         services.AddScoped<IFreelancerBlockRepository, FreelancerBlockRepository>();
         services.AddScoped<IIdentityService, IdentityService>();
+        services.AddScoped<IAdminNotifier, AdminNotifier>();
         services.AddScoped<IServiceRepository, ServiceRepository>();
         services.AddScoped<IProjectRepository, ProjectRepository>();
         services.AddScoped<IProjectServiceRepository, ProjectServiceRepository>();

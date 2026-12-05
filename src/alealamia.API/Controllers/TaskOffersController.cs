@@ -4,6 +4,7 @@ using alealamia.Application.DTOs.TaskAssignments;
 using alealamia.Application.DTOs.TaskOffers;
 using alealamia.Application.Interfaces.Services;
 using alealamia.Domain.Constants;
+using alealamia.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,15 +17,18 @@ public class TaskOffersController : ControllerBase
     private readonly ITaskOfferService _offerService;
     private readonly ITaskEligibilityService _eligibilityService;
     private readonly IFreelancerProfileService _freelancerProfileService;
+    private readonly IAdminNotifier _adminNotifier;
 
     public TaskOffersController(
         ITaskOfferService offerService,
         ITaskEligibilityService eligibilityService,
-        IFreelancerProfileService freelancerProfileService)
+        IFreelancerProfileService freelancerProfileService,
+        IAdminNotifier adminNotifier)
     {
         _offerService = offerService;
         _eligibilityService = eligibilityService;
         _freelancerProfileService = freelancerProfileService;
+        _adminNotifier = adminNotifier;
     }
 
     /// <summary>All offers, with filters. Admin only.</summary>
@@ -62,7 +66,12 @@ public class TaskOffersController : ControllerBase
     public async Task<ActionResult<TaskOfferResponseDto>> Respond(int id, [FromBody] RespondToTaskOfferDto dto)
     {
         dto.FreelancerProfileId = await _freelancerProfileService.GetProfileIdAsync(User);
-        return Ok(await _offerService.RespondAsync(id, dto));
+        var response = await _offerService.RespondAsync(id, dto);
+        await _adminNotifier.NotifyAdminsAsync(
+            dto.Accept ? "Task offer accepted" : "Task offer declined",
+            $"A freelancer {(dto.Accept ? "accepted" : "declined")} the offer for task #{response.Offer.TaskId}.",
+            NotificationType.TaskUpdate);
+        return Ok(response);
     }
 
     [HttpGet("my-limit")]
