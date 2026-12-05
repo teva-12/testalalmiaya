@@ -1,0 +1,11 @@
+# Replace each placeholder with the real GitHub username, then remove the leading "# ".
+# Person 1 reviews everything that is shared or cross-cutting; each person reviews their own area.
+#
+# *                         @PERSON1_GITHUB
+# /web/src/pages/client/    @PERSON2_GITHUB @PERSON1_GITHUB
+# /web/src/pages/solutions/ @PERSON2_GITHUB @PERSON1_GITHUB
+# /web/src/pages/freelancer/ @PERSON3_GITHUB @PERSON1_GITHUB
+# /web/src/pages/admin/     @PERSON4_GITHUB @PERSON1_GITHUB
+# /web/src/auth/            @PERSON1_GITHUB
+# /web/src/api/             @PERSON1_GITHUB
+# /.github/                 @PERSON1_GITHUB

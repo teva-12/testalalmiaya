@@ -31,10 +31,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session.onExpired(() => { session.setAccess(null); session.setRefresh(null); setUser(null); });
     const rt = session.getRefresh();
     if (!rt) { setReady(true); return; }
-    api.public<AuthResult>("POST", "/api/Auth/refresh", { refreshToken: rt })
-      .then((r) => { if (r.succeeded && r.data) { saveTokens(r.data); setUser(r.data.user); } else session.setRefresh(null); })
-      .catch((e) => { if (!(e instanceof ApiError) || e.status < 500) session.setRefresh(null); })
-      .finally(() => setReady(true));
+    const attempt = async (n: number): Promise<void> => {
+      try {
+        const r = await api.public<AuthResult>("POST", "/api/Auth/refresh", { refreshToken: rt });
+        if (r.succeeded && r.data) { saveTokens(r.data); setUser(r.data.user); } else session.setRefresh(null);
+      } catch (e) {
+        // Only a definite rejection of the token ends the session. A cold-starting host, a timeout or a
+        // network drop must not log the user out on refresh: retry a few times with a short back-off.
+        if (e instanceof ApiError && (e.status === 400 || e.status === 401 || e.status === 403)) { session.setRefresh(null); return; }
+        if (n < 3) { await new Promise((res) => setTimeout(res, 1500 * n)); return attempt(n + 1); }
+      }
+    };
+    attempt(1).finally(() => setReady(true));
   }, []);
 
   // Auto sign-out after 30 minutes without activity (shared computers, forgotten tabs).
