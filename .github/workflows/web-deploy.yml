@@ -44,6 +44,8 @@ jobs:
           WD_SITE: ${{ secrets.WD_SITE }}
           WD_URL: ${{ secrets.WD_URL }}
         run: |
+          # PowerShell 7 re-escapes embedded quotes for native programs; msdeploy needs them as typed.
+          $PSNativeCommandArgumentPassing = 'Legacy'
           if (-not $env:WD_PASSWORD -or -not $env:WD_SITE -or -not $env:WD_URL) {
             Write-Host "::notice::Deploy secrets are not set; skipping the publish."
             exit 0
