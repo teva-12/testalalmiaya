@@ -1,8 +1,12 @@
 name: web-deploy
 # Publishes the web app to MonsterASP with Web Deploy.
-# Starts only by hand (Actions tab, Run workflow). "dry_run" is on by default: it lists what would
-# change without touching the site. Switch it off for the real publish.
+# Runs automatically when web/ changes on main (a merged pull request), and by hand from the Actions tab.
+# By hand, "dry_run" is on by default: it lists what would change without touching the site.
+# If the four deploy secrets are not set yet, the publish step is skipped with a notice instead of failing.
 on:
+  push:
+    branches: [main]
+    paths: ["web/**"]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -40,6 +44,10 @@ jobs:
           WD_SITE: ${{ secrets.WD_SITE }}
           WD_URL: ${{ secrets.WD_URL }}
         run: |
+          if (-not $env:WD_PASSWORD -or -not $env:WD_SITE -or -not $env:WD_URL) {
+            Write-Host "::notice::Deploy secrets are not set; skipping the publish."
+            exit 0
+          }
           $msdeploy = "C:\Program Files (x86)\IIS\Microsoft Web Deploy V3\msdeploy.exe"
           if (-not (Test-Path $msdeploy)) { throw "Web Deploy V3 is not on this runner." }
           $a = @(
@@ -49,6 +57,6 @@ jobs:
             "-allowUntrusted", "-disableLink:AppPoolExtension", "-disableLink:ContentExtension", "-disableLink:CertificateExtension",
             "-enableRule:DoNotDeleteRule"
           )
-          if ("${{ inputs.dry_run }}" -eq "true") { $a += "-whatif" }
+          if ("${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}" -eq "true") { $a += "-whatif" }
           & $msdeploy @a
           if ($LASTEXITCODE -ne 0) { throw "msdeploy failed with exit code $LASTEXITCODE" }
