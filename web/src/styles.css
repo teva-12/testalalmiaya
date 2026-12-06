@@ -201,3 +201,8 @@ table.table { width: 100%; border-collapse: collapse; font-size: .93rem; }
 .phone { width: min(100%, 300px); margin: 0 auto; border: 8px solid var(--navy); border-radius: 32px; background: var(--surface); overflow: hidden; }
 .phone-top { background: var(--navy); color: #fff; padding: .6rem; text-align: center; font-weight: 600; font-size: .9rem; }
 .phone-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .6rem .75rem; border-top: 1px solid var(--border); background: var(--surface-2); font-size: .85rem; }
+
+/* ---- "or" divider + Google button slot */
+.divider { display: flex; align-items: center; gap: .8rem; color: var(--text-2); font-size: .82rem; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.google-slot { display: flex; justify-content: center; min-height: 44px; }

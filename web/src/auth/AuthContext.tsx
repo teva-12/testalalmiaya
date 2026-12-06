@@ -8,6 +8,7 @@ interface AuthState {
   ready: boolean;
   login: (email: string, password: string) => Promise<UserDto>;
   register: (p: { firstName: string; lastName: string; email: string; password: string; role: "Client" | "Freelancer" }) => Promise<UserDto>;
+  google: (idToken: string, role?: "Client" | "Freelancer") => Promise<UserDto>;
   logout: () => Promise<void>;
 }
 const Ctx = createContext<AuthState | null>(null);
@@ -62,12 +63,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await api.public<AuthResult>("POST", "/api/Auth/register", p);
     return apply(await api.public<AuthResult>("POST", "/api/Auth/login", { email: p.email, password: p.password }));
   }, []);
+  const google = useCallback(async (idToken: string, role?: "Client" | "Freelancer") =>
+    apply(await api.public<AuthResult>("POST", "/api/Auth/google", { idToken, role })), []);
   const logout = useCallback(async () => {
     const rt = session.getRefresh();
     try { if (rt) await api.post("/api/Auth/logout", { refreshToken: rt }); } catch { /* the session is cleared locally either way */ }
     session.setAccess(null); session.setRefresh(null); setUser(null);
   }, []);
 
-  const value = useMemo(() => ({ user, role: pickRole(user), ready, login, register, logout }), [user, ready, login, register, logout]);
+  const value = useMemo(() => ({ user, role: pickRole(user), ready, login, register, google, logout }), [user, ready, login, register, google, logout]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
