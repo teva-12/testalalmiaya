@@ -64,3 +64,5 @@ export interface AccountMe { id: string; firstName: string; lastName: string; fu
 export interface PortfolioFile { fileId: number; originalFileName: string; fileUrl: string; displayOrder: number }
 export interface PortfolioItem { id: number; title: string; description: string; projectUrl: string | null; isPublished: boolean; createdAt: string; updatedAt: string | null; files: PortfolioFile[] }
 export interface BlockItem { id: number; freelancerProfileId: number; taskId: number | null; reason: string; startedAt: string; endsAt: string }
+
+export interface AuditEntry { id: number; userId: string | null; userEmail: string | null; role: string | null; method: string; action: string; path: string; statusCode: number; ipAddress: string | null; createdAt: string }

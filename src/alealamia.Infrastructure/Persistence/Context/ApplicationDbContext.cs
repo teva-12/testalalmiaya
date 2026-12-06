@@ -17,6 +17,7 @@ namespace alealamia.Infrastructure.Persistence.Context
         public DbSet<Track> Tracks { get; set; }
         public DbSet<Skill> Skills { get; set; }
         public DbSet<Solution> Solutions { get; set; }
+        public DbSet<AuditLog> AuditLogs { get; set; }
         public DbSet<TrackSkill> TrackSkills { get; set; }
         public DbSet<FreelancerSkill> FreelancerSkills { get; set; }
         public DbSet<PortfolioItem> PortfolioItems { get; set; }
