@@ -1,7 +1,8 @@
-using alealamia.API.Helpers.Extensions;
+﻿using alealamia.API.Helpers.Extensions;
 using alealamia.Application.DTOs.TaskAssignments;
 using alealamia.Application.Interfaces.Services;
 using alealamia.Domain.Constants;
+using alealamia.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,11 +15,14 @@ public class TaskAssignmentsController : ControllerBase
 {
     private readonly ITaskAssignmentService _assignmentService;
     private readonly ITaskEligibilityService _eligibilityService;
+    private readonly IUserNotifier _userNotifier;
 
     public TaskAssignmentsController(
         ITaskAssignmentService assignmentService,
-        ITaskEligibilityService eligibilityService)
+        ITaskEligibilityService eligibilityService,
+        IUserNotifier userNotifier)
     {
+        _userNotifier = userNotifier;
         _assignmentService = assignmentService;
         _eligibilityService = eligibilityService;
     }
@@ -37,7 +41,14 @@ public class TaskAssignmentsController : ControllerBase
     {
         dto.TaskId = taskId;
         dto.AssignedByUserId = User.GetUserId();
-        return Ok(await _assignmentService.AssignAsync(dto));
+        var assigned = await _assignmentService.AssignAsync(dto);
+
+        await _userNotifier.NotifyFreelancerAsync(assigned.FreelancerProfileId,
+            "A task was assigned to you",
+            "Open My tasks to read the brief and the deadline.",
+            NotificationType.TaskUpdate);
+
+        return Ok(assigned);
     }
 
     [HttpGet("assignment")]

@@ -5,7 +5,7 @@ import type { Role } from "./api/types";
 import { Spinner } from "./ui/Components";
 import { Shell } from "./ui/Shell";
 import Landing from "./pages/public/Landing";
-import { Login, Register } from "./pages/public/Auth";
+import { Login, Register, ForgotPassword, ResetPassword } from "./pages/public/Auth";
 
 const ClientHome = lazy(() => import("./pages/client/Projects"));
 const NewProject = lazy(() => import("./pages/client/NewProject"));
@@ -58,6 +58,8 @@ export default function App() {
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/app" element={<Guard><Shell /></Guard>}>
             <Route index element={<AppIndex />} />
             <Route path="client" element={<Guard role="Client"><ClientHome /></Guard>} />

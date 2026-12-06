@@ -1,4 +1,4 @@
-using alealamia.API.Helpers.Extensions;
+﻿using alealamia.API.Helpers.Extensions;
 using alealamia.Application.DTOs.Meetings;
 using alealamia.Application.Interfaces.Services;
 using alealamia.Domain.Constants;
@@ -70,10 +70,12 @@ public class ReviewMeetingRequest
 public class AdminMeetingsController : ControllerBase
 {
     private readonly IMeetingService _meetings;
+    private readonly IUserNotifier _userNotifier;
 
-    public AdminMeetingsController(IMeetingService meetings)
+    public AdminMeetingsController(IMeetingService meetings, IUserNotifier userNotifier)
     {
         _meetings = meetings;
+        _userNotifier = userNotifier;
     }
 
     /// <summary>Meetings waiting for an answer, or the meetings in the given status.</summary>
@@ -94,11 +96,22 @@ public class AdminMeetingsController : ControllerBase
 
     [HttpPatch("{id:int}/review")]
     public async Task<ActionResult<MeetingDto>> Review(int id, [FromBody] ReviewMeetingRequest request)
-        => Ok(await _meetings.ReviewAsync(new ReviewMeetingDto
+    {
+        var meeting = await _meetings.ReviewAsync(new ReviewMeetingDto
         {
             MeetingId = id,
             Status = request.Status,
             AdminNotes = request.AdminNotes,
             ReviewedByUserId = User.GetUserId()
-        }));
+        });
+
+        await _userNotifier.NotifyClientAsync(meeting.ClientProfileId,
+            meeting.Status == MeetingStatus.Accepted ? "Your meeting was accepted" : "Your meeting request was declined",
+            meeting.Status == MeetingStatus.Accepted
+                ? $"The meeting on {meeting.ProposedAt:yyyy-MM-dd HH:mm} UTC is confirmed."
+                : "Please propose another time from the Meetings page.",
+            NotificationType.ProjectUpdate);
+
+        return Ok(meeting);
+    }
 }

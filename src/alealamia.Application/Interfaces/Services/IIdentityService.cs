@@ -22,6 +22,12 @@ namespace alealamia.Application.Interfaces.Services
 
         Task<IdentityResultDto> SetActiveStatusAsync(string userId, bool isActive);
 
+        /// <summary>Returns a URL-safe password reset token, or null when the e-mail has no account.</summary>
+        Task<string?> GeneratePasswordResetTokenAsync(string email);
+
+        /// <summary>Resets the password with a token from <see cref="GeneratePasswordResetTokenAsync"/> and clears any lockout.</summary>
+        Task<IdentityResultDto> ResetPasswordAsync(string email, string token, string newPassword);
+
         /// <summary>
         /// Validates the credentials and applies the lockout policy: a wrong password counts as a failed attempt,
         /// a correct one resets the counter, and a locked account is refused even with the right password.

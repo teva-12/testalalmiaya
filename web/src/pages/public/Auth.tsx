@@ -4,7 +4,7 @@ import { homeFor, useAuth } from "../../auth/AuthContext";
 import { safeRedirect } from "../../api/safe";
 import { Field } from "../../ui/Components";
 import { Logo, Gate } from "../../ui/Logo";
-import { ApiError } from "../../api/client";
+import { ApiError, api } from "../../api/client";
 
 function Frame({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
   return (
@@ -44,8 +44,70 @@ export function Login() {
         <Field id="password" label="Password"><input id="password" className="input" type="password" autoComplete="current-password" required maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
         {err && <div className="alert" role="alert">{err}</div>}
         <button className="btn gold" disabled={busy || !email || !password}>{busy ? "Signing in…" : "Sign in"}</button>
+        <p className="muted small center"><Link to="/forgot-password">Forgot your password?</Link></p>
         <p className="muted small center">New here? <Link to="/register">Create an account</Link></p>
       </form>
+    </Frame>
+  );
+}
+
+export function ForgotPassword() {
+  const [email, setEmail] = useState("");
+  const [err, setErr] = useState(""); const [busy, setBusy] = useState(false); const [sent, setSent] = useState(false);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault(); setBusy(true); setErr("");
+    try { await api.public("POST", "/api/Auth/forgot-password", { email: email.trim() }); setSent(true); }
+    catch (x) { setErr(msg(x)); } finally { setBusy(false); }
+  };
+  return (
+    <Frame title="Reset your password" sub="Enter your email and we will send you a reset link.">
+      {sent ? (
+        <div className="stack">
+          <div className="alert ok" role="status">If an account exists for that email, a reset link is on its way. It stays valid for one hour.</div>
+          <Link className="btn ghost" to="/login">Back to sign in</Link>
+        </div>
+      ) : (
+        <form className="stack" onSubmit={submit} noValidate>
+          <Field id="fp-email" label="Email"><input id="fp-email" className="input" type="email" autoComplete="username" required maxLength={256} value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+          {err && <div className="alert" role="alert">{err}</div>}
+          <button className="btn gold" disabled={busy || !email}>{busy ? "Sending…" : "Send reset link"}</button>
+          <p className="muted small center"><Link to="/login">Back to sign in</Link></p>
+        </form>
+      )}
+    </Frame>
+  );
+}
+
+export function ResetPassword() {
+  const [sp] = useSearchParams();
+  const email = sp.get("email") ?? ""; const token = sp.get("token") ?? "";
+  const [password, setPassword] = useState(""); const [confirm, setConfirm] = useState("");
+  const [err, setErr] = useState(""); const [busy, setBusy] = useState(false); const [done, setDone] = useState(false);
+  const mismatch = confirm !== "" && password !== confirm;
+  const submit = async (e: FormEvent) => {
+    e.preventDefault(); setBusy(true); setErr("");
+    try { await api.public("POST", "/api/Auth/reset-password", { email, token, newPassword: password }); setDone(true); }
+    catch (x) { setErr(msg(x)); } finally { setBusy(false); }
+  };
+  if (!email || !token)
+    return <Frame title="Reset link problem" sub="This link is incomplete."><Link className="btn gold" to="/forgot-password">Request a new link</Link></Frame>;
+  return (
+    <Frame title="Choose a new password" sub="You will be signed out of every device.">
+      {done ? (
+        <div className="stack">
+          <div className="alert ok" role="status">Your password was changed. You can sign in now.</div>
+          <Link className="btn gold" to="/login">Sign in</Link>
+        </div>
+      ) : (
+        <form className="stack" onSubmit={submit} noValidate>
+          <Field id="np" label="New password" hint="At least 8 characters with upper and lower case letters and a number."><input id="np" className="input" type="password" required minLength={8} maxLength={128} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
+          <Field id="np2" label="Confirm password"><input id="np2" className="input" type="password" required maxLength={128} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} /></Field>
+          {mismatch && <div className="alert" role="alert">The two passwords do not match.</div>}
+          {err && <div className="alert" role="alert">{err}</div>}
+          <button className="btn gold" disabled={busy || !password || password !== confirm}>{busy ? "Saving…" : "Change password"}</button>
+          <p className="muted small center"><Link to="/forgot-password">Request a new link</Link></p>
+        </form>
+      )}
     </Frame>
   );
 }

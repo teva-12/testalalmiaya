@@ -1,6 +1,7 @@
 ﻿using alealamia.Application.DTOs.Admin;
 using alealamia.Application.Interfaces.Services;
 using alealamia.Domain.Constants;
+using alealamia.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,11 +13,14 @@ namespace alealamia.API.Controllers
     public class AdminFreelancerController : ControllerBase
     {
         private readonly IAdminFreelancerService _adminFreelancerService;
+        private readonly IUserNotifier _userNotifier;
 
         public AdminFreelancerController(
-            IAdminFreelancerService adminFreelancerService)
+            IAdminFreelancerService adminFreelancerService,
+            IUserNotifier userNotifier)
         {
             _adminFreelancerService = adminFreelancerService;
+            _userNotifier = userNotifier;
         }
 
         [HttpGet("pending")]
@@ -52,6 +56,11 @@ namespace alealamia.API.Controllers
             if (!result.Succeeded)
                 return BadRequest(result);
 
+            await _userNotifier.NotifyFreelancerAsync(freelancerId,
+                "Your profile was approved",
+                "Welcome aboard! You can now receive task offers.",
+                NotificationType.General);
+
             return Ok(new
             {
                 Message = "Freelancer approved successfully."
@@ -66,6 +75,11 @@ namespace alealamia.API.Controllers
 
             if (!result.Succeeded)
                 return BadRequest(result);
+
+            await _userNotifier.NotifyFreelancerAsync(freelancerId,
+                "Your profile was not approved",
+                "Your profile was not approved this time. Review it, update it, and contact support if you have questions.",
+                NotificationType.General);
 
             return Ok(new
             {

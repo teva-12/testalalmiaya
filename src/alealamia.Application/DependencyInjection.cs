@@ -1,4 +1,4 @@
-using alealamia.Application.Interfaces.Services;
+﻿using alealamia.Application.Interfaces.Services;
 using alealamia.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
 namespace alealamia.Application
@@ -9,6 +9,7 @@ namespace alealamia.Application
         {
             services.AddScoped<IFreelancerProfileService, FreelancerProfileService>();
             services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IPasswordResetService, PasswordResetService>();
             services.AddScoped<IAdminFreelancerService, AdminFreelancerService>();
             services.AddScoped<IClientProfileService, ClientProfileService>();
             services.AddScoped<ITrackService, TrackService>();

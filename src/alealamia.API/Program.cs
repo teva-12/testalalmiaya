@@ -44,6 +44,17 @@ namespace alealamia.API
                     };
                 };
             });
+            // Without persisted keys the host regenerates them on every restart, which would invalidate password reset links.
+            var keysPath = builder.Configuration["DataProtection:KeysPath"];
+            if (string.IsNullOrWhiteSpace(keysPath) && !builder.Environment.IsDevelopment())
+                keysPath = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "keys");
+            if (!string.IsNullOrWhiteSpace(keysPath))
+            {
+                Directory.CreateDirectory(keysPath);
+                builder.Services.AddDataProtection()
+                    .SetApplicationName("alealamia")
+                    .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+            }
             builder.Services.AddProblemDetails();
             builder.Services.AddExceptionHandler<ApiExceptionHandler>();
             builder.Services.AddApiRateLimiting();

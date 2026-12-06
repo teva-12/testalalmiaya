@@ -40,3 +40,27 @@ One time, in the repository: Settings, Secrets and variables, Actions, New repos
 Then Settings, Environments, New environment `production`, and add Required reviewers (Person 1). Every run waits for that approval.
 
 To publish: Actions, web-deploy, Run workflow. Leave **dry run** ticked the first time and read the change list in the log. Run it again with dry run unticked to publish.
+
+## Host settings added for password reset (set on the host only)
+
+Add these sections to `appsettings.Production.json` on the host. Nothing here goes into the repository.
+
+```json
+"App": { "FrontendUrl": "https://alalamia-app.runasp.net" },
+"Email": {
+  "Host": "<smtp host>",
+  "Port": 587,
+  "EnableSsl": true,
+  "UserName": "<smtp user>",
+  "Password": "<smtp password>",
+  "FromAddress": "<sender address>",
+  "FromName": "Al-Alamia"
+}
+```
+
+- `App:FrontendUrl` is the public address of the web app; reset links point there. When it is empty, the first `Cors:AllowedOrigins` entry is used.
+- `Email` stays off until `Host` and `FromAddress` are set. Without it the API keeps working, reset e-mails are not sent, and each attempt is recorded in the `EmailNotificationLogs` table with the reason.
+- Use the SMTP details of the host's "SMTP relay" page, and a sender address on a domain you control.
+- The API stores its data-protection keys in `App_Data/keys` next to the application, so reset links survive a restart. Keep "Remove additional files at destination" **off** when publishing so the folder is not deleted.
+- A reset link is valid for one hour and can be used once.
+

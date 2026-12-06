@@ -4,6 +4,7 @@ using alealamia.Application.DTOs.TaskReview;
 using alealamia.Application.DTOs.TaskSubmission;
 using alealamia.Application.Interfaces.Services;
 using alealamia.Domain.Constants;
+using alealamia.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,11 +17,13 @@ namespace alealamia.API.Controllers
     {
         private readonly ITaskReviewService _taskReview;
         private readonly ITaskDeliveryService _delivery;
+        private readonly IUserNotifier _userNotifier;
 
-        public TaskReviewsController(ITaskReviewService taskReview, ITaskDeliveryService delivery)
+        public TaskReviewsController(ITaskReviewService taskReview, ITaskDeliveryService delivery, IUserNotifier userNotifier)
         {
             _taskReview = taskReview;
             _delivery = delivery;
+            _userNotifier = userNotifier;
         }
 
         [HttpPost("{submissionId:int}/review")]
@@ -34,8 +37,23 @@ namespace alealamia.API.Controllers
                 Feedback = dto.Feedback,
                 NewDeadline = dto.NewDeadline
             });
+
+            var (title, text) = result.Decision switch
+            {
+                ReviewDecision.Approved => ("Your delivery was approved", "Great work! The reward was added to your earnings."),
+                ReviewDecision.RevisionRequested => ("Changes requested on your delivery", string.IsNullOrWhiteSpace(result.Feedback)
+                    ? "Please open the task, read the feedback and send a new version."
+                    : $"Feedback: {Shorten(result.Feedback)}"),
+                _ => ("Your delivery was not accepted", string.IsNullOrWhiteSpace(result.Feedback)
+                    ? "Open the task to see the details."
+                    : $"Feedback: {Shorten(result.Feedback)}")
+            };
+            await _userNotifier.NotifySubmissionOwnerAsync(submissionId, title, text, NotificationType.TaskUpdate);
+
             return CreatedAtAction(nameof(GetById),new {id = result.Id },result);
         }
+
+        private static string Shorten(string value) => value.Length <= 200 ? value : value[..200] + "...";
 
         [HttpGet("{id:int}")]
         public async Task<ActionResult<TaskReviewDto>> GetById(int id)

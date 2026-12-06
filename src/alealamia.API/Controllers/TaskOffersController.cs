@@ -1,4 +1,4 @@
-using alealamia.API.Helpers.Extensions;
+﻿using alealamia.API.Helpers.Extensions;
 using alealamia.Application.DTOs.Common;
 using alealamia.Application.DTOs.TaskAssignments;
 using alealamia.Application.DTOs.TaskOffers;
@@ -18,13 +18,16 @@ public class TaskOffersController : ControllerBase
     private readonly ITaskEligibilityService _eligibilityService;
     private readonly IFreelancerProfileService _freelancerProfileService;
     private readonly IAdminNotifier _adminNotifier;
+    private readonly IUserNotifier _userNotifier;
 
     public TaskOffersController(
         ITaskOfferService offerService,
         ITaskEligibilityService eligibilityService,
         IFreelancerProfileService freelancerProfileService,
-        IAdminNotifier adminNotifier)
+        IAdminNotifier adminNotifier,
+        IUserNotifier userNotifier)
     {
+        _userNotifier = userNotifier;
         _offerService = offerService;
         _eligibilityService = eligibilityService;
         _freelancerProfileService = freelancerProfileService;
@@ -87,6 +90,7 @@ public class TaskOffersController : ControllerBase
     public async Task<ActionResult<TaskOfferDto>> Create([FromBody] CreateTaskOfferDto dto)
     {
         var created = await _offerService.CreateAsync(dto);
+        await NotifyOfferAsync(created.FreelancerProfileId);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
@@ -94,5 +98,18 @@ public class TaskOffersController : ControllerBase
     [HttpPost("tasks/{taskId:int}/send")]
     [Authorize(Roles = AppRoles.Admin)]
     public async Task<ActionResult<IEnumerable<TaskOfferDto>>> SendOffers(int taskId)
-        => Ok(await _offerService.SendOffersAsync(taskId));
+    {
+        var offers = (await _offerService.SendOffersAsync(taskId)).ToList();
+
+        foreach (var offer in offers)
+            await NotifyOfferAsync(offer.FreelancerProfileId);
+
+        return Ok(offers);
+    }
+
+    private System.Threading.Tasks.Task NotifyOfferAsync(int freelancerProfileId) =>
+        _userNotifier.NotifyFreelancerAsync(freelancerProfileId,
+            "New task offer",
+            "You have a new task offer. Open Offers to accept or decline it.",
+            NotificationType.TaskUpdate);
 }

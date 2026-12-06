@@ -15,10 +15,12 @@ namespace alealamia.API.Controllers
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
+        private readonly IPasswordResetService _passwordReset;
 
-        public AuthController(IAuthService authService)
+        public AuthController(IAuthService authService, IPasswordResetService passwordReset)
         {
             _authService = authService;
+            _passwordReset = passwordReset;
         }
 
         [HttpPost("register")]
@@ -56,6 +58,26 @@ namespace alealamia.API.Controllers
             return result.Errors.Contains(AuthService.InvalidRefreshTokenMessage)
                 ? Unauthorized(result)
                 : StatusCode(StatusCodes.Status500InternalServerError, result);
+        }
+
+        /// <summary>Always answers 200: it never reveals whether the e-mail has an account.</summary>
+        [HttpPost("forgot-password")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(ResultDto), StatusCodes.Status200OK)]
+        public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequestDto dto)
+        {
+            return Ok(await _passwordReset.RequestAsync(dto));
+        }
+
+        [HttpPost("reset-password")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(ResultDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ResultDto), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequestDto dto)
+        {
+            var result = await _passwordReset.ResetAsync(dto);
+
+            return result.Succeeded ? Ok(result) : BadRequest(result);
         }
 
         [HttpPost("logout")]

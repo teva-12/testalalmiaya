@@ -345,6 +345,72 @@ namespace alealamia.Infrastructure.Identity
             return ToIdentityResultDto(result, user.Id);
         }
 
+        public async Task<string?> GeneratePasswordResetTokenAsync(string email)
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+
+            if (user == null)
+                return null;
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+            return EncodeToken(token);
+        }
+
+        public async Task<IdentityResultDto> ResetPasswordAsync(string email, string token, string newPassword)
+        {
+            const string invalidLink = "This reset link is invalid or has expired. Please request a new one.";
+
+            var user = await _userManager.FindByEmailAsync(email);
+
+            if (user == null)
+                return IdentityFailure(invalidLink);
+
+            string rawToken;
+
+            try
+            {
+                rawToken = DecodeToken(token);
+            }
+            catch (FormatException)
+            {
+                return IdentityFailure(invalidLink);
+            }
+
+            var result = await _userManager.ResetPasswordAsync(user, rawToken, newPassword);
+
+            if (!result.Succeeded)
+            {
+                // A bad token is reported generically; password policy errors are shown as they are.
+                if (result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken)))
+                    return IdentityFailure(invalidLink);
+
+                return ToIdentityResultDto(result, user.Id);
+            }
+
+            // A new password also ends any lockout caused by earlier failed attempts.
+            await _userManager.SetLockoutEndDateAsync(user, null);
+            await _userManager.ResetAccessFailedCountAsync(user);
+
+            user.UpdatedAt = DateTime.UtcNow;
+            await _userManager.UpdateAsync(user);
+
+            return ToIdentityResultDto(result, user.Id);
+        }
+
+        // Identity tokens contain + / =, which break in URLs; Base64Url keeps the link clean.
+        private static string EncodeToken(string token) =>
+            Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(token))
+                .TrimEnd('=').Replace('+', '-').Replace('/', '_');
+
+        private static string DecodeToken(string encoded)
+        {
+            var padded = encoded.Replace('-', '+').Replace('_', '/');
+            padded = padded.PadRight(padded.Length + (4 - padded.Length % 4) % 4, '=');
+
+            return System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(padded));
+        }
+
         private static IdentityResultDto IdentityFailure(string error) =>
             new IdentityResultDto
             {
