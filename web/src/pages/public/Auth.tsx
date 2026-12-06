@@ -142,6 +142,7 @@ export function Register() {
         <Field id="pw" label="Password" hint="At least 8 characters with upper and lower case letters, a number and a symbol."><input id="pw" className="input" type="password" required minLength={8} maxLength={128} autoComplete="new-password" value={f.password} onChange={set("password")} /></Field>
         {err && <div className="alert" role="alert">{err}</div>}
         <button className="btn gold" disabled={busy || !f.firstName || !f.lastName || !f.email || !f.password}>{busy ? "Creating…" : "Create account"}</button>
+        <p className="hint center">By creating an account you agree to our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>.</p>
         <GoogleSignIn next={sp.get("next")} role={kind} />
         <p className="muted small center">Already registered? <Link to="/login">Sign in</Link></p>
       </form>

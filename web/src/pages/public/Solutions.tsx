@@ -1,3 +1,4 @@
+import { SiteFooter } from "../../ui/SiteFooter";
 import type { ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, ApiError } from "../../api/client";
@@ -16,7 +17,7 @@ function PublicPage({ children }: { children: ReactNode }) {
         <div className="row"><Link className="btn ghost sm" to="/">Home</Link>{user ? <Link className="btn gold sm" to={role === "Admin" ? "/app/admin" : role === "Freelancer" ? "/app/freelancer" : "/app/client"}>My account</Link> : <Link className="btn gold sm" to="/login">Sign in</Link>}</div>
       </div>
       <main className="section stack lg">{children}</main>
-      <footer className="footer"><span>© {new Date().getFullYear()} Al-Alamia</span><span>Built by Team 4</span></footer>
+      <SiteFooter />
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { Shell } from "./ui/Shell";
 import Landing from "./pages/public/Landing";
 import { Login, Register, ForgotPassword, ResetPassword } from "./pages/public/Auth";
 import { Solutions, SolutionPage } from "./pages/public/Solutions";
+import { Privacy, Terms } from "./pages/public/Legal";
 
 const ClientHome = lazy(() => import("./pages/client/Projects"));
 const NewProject = lazy(() => import("./pages/client/NewProject"));
@@ -62,6 +63,8 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/solutions" element={<Solutions />} />
           <Route path="/solutions/:slug" element={<SolutionPage />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/app" element={<Guard><Shell /></Guard>}>

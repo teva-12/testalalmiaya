@@ -1,3 +1,4 @@
+import { SiteFooter } from "../../ui/SiteFooter";
 import { Link } from "react-router-dom";
 import { Gate, Logo } from "../../ui/Logo";
 
@@ -40,7 +41,7 @@ export default function Landing() {
           <div className="card"><h3>For freelancers</h3><p className="muted">Offers matched to your skills, clear rewards, fair reviews and transparent earnings. The first eligible freelancer to accept a task gets it.</p><Link className="btn ghost" to="/register?role=Freelancer">Join as a freelancer</Link></div>
         </div>
       </section>
-      <footer className="footer"><span>© {new Date().getFullYear()} Al-Alamia</span><span>Built by Team 4</span></footer>
+      <SiteFooter />
     </div>
   );
 }
