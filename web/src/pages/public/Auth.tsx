@@ -5,6 +5,7 @@ import { safeRedirect } from "../../api/safe";
 import { Field } from "../../ui/Components";
 import { Logo, Gate } from "../../ui/Logo";
 import { ApiError, api } from "../../api/client";
+import { GoogleSignIn } from "../../ui/GoogleSignIn";
 
 function Frame({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
   return (
@@ -44,6 +45,7 @@ export function Login() {
         <Field id="password" label="Password"><input id="password" className="input" type="password" autoComplete="current-password" required maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
         {err && <div className="alert" role="alert">{err}</div>}
         <button className="btn gold" disabled={busy || !email || !password}>{busy ? "Signing in…" : "Sign in"}</button>
+        <GoogleSignIn next={sp.get("next")} />
         <p className="muted small center"><Link to="/forgot-password">Forgot your password?</Link></p>
         <p className="muted small center">New here? <Link to="/register">Create an account</Link></p>
       </form>
@@ -119,11 +121,11 @@ export function Register() {
   const [f, setF] = useState({ firstName: "", lastName: "", email: "", password: "" });
   const [kind, setKind] = useState<"Client" | "Freelancer">(sp.get("role") === "Freelancer" ? "Freelancer" : "Client");
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
-  if (ready && user) return <Navigate to={homeFor(role)} replace />;
+  if (ready && user) return <Navigate to={safeRedirect(sp.get("next"), homeFor(role))} replace />;
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setBusy(true); setErr("");
-    try { const u = await register({ ...f, email: f.email.trim(), role: kind }); nav(homeFor(u.roles.includes("Freelancer") ? "Freelancer" : "Client"), { replace: true }); }
+    try { const u = await register({ ...f, email: f.email.trim(), role: kind }); nav(safeRedirect(sp.get("next"), homeFor(u.roles.includes("Freelancer") ? "Freelancer" : "Client")), { replace: true }); }
     catch (x) { setErr(msg(x)); } finally { setBusy(false); }
   };
   return (
@@ -140,6 +142,7 @@ export function Register() {
         <Field id="pw" label="Password" hint="At least 8 characters with upper and lower case letters, a number and a symbol."><input id="pw" className="input" type="password" required minLength={8} maxLength={128} autoComplete="new-password" value={f.password} onChange={set("password")} /></Field>
         {err && <div className="alert" role="alert">{err}</div>}
         <button className="btn gold" disabled={busy || !f.firstName || !f.lastName || !f.email || !f.password}>{busy ? "Creating…" : "Create account"}</button>
+        <GoogleSignIn next={sp.get("next")} role={kind} />
         <p className="muted small center">Already registered? <Link to="/login">Sign in</Link></p>
       </form>
     </Frame>

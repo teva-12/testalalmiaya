@@ -64,3 +64,19 @@ Add these sections to `appsettings.Production.json` on the host. Nothing here go
 - The API stores its data-protection keys in `App_Data/keys` next to the application, so reset links survive a restart. Keep "Remove additional files at destination" **off** when publishing so the folder is not deleted.
 - A reset link is valid for one hour and can be used once.
 
+## Solutions catalogue (new table)
+
+1. Apply the migration `AddSolutions` to the database (Visual Studio: Package Manager Console, `Update-Database`, or generate a script with `Script-Migration` and run it on the host's database tool).
+2. Publish the API, then the web app (in this order: the web app reads `/api/solutions`).
+3. Add the five starter solutions once: `web\seed-solutions.ps1 -Api https://<api-site> -Email <admin email> -Password <admin password>`. It can be run again safely.
+4. Admins edit, hide and reorder solutions from **Solutions** in the admin menu.
+
+
+## Sign in with Google (optional)
+
+1. Google Cloud Console → APIs & Services → Credentials → Create credentials → OAuth client ID → **Web application**.
+2. Under *Authorized JavaScript origins* add the frontend origin (for example `https://alalamia-app.runasp.net`) and, for local work, `http://localhost:5173`. No redirect URI is needed.
+3. API host: add `"Google": { "ClientId": "<the client id>" }` to `appsettings.Production.json` (the client id is public, not a secret).
+4. GitHub → Settings → Secrets and variables → Actions → **Variables** → add `GOOGLE_CLIENT_ID` with the same value, then run the `web-deploy` workflow again so the button is built in.
+
+Without these the button is simply not shown and password sign-in keeps working. Accounts are matched by verified e-mail; a first-time Google user picks Client or Freelancer.

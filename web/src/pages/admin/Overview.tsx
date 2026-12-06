@@ -19,7 +19,7 @@ export default function Overview() {
     <>
       <PageHead title="Overview" sub="What needs your attention right now." />
       <Async state={s}>{(x) => (
-        <div className="grid">
+        <div className="grid kpis">
           <Link to="/app/admin/projects" style={{ textDecoration: "none", color: "inherit" }}><Stat label="Projects awaiting review" value={x.projects} icon={<IFolder />} /></Link>
           <Link to="/app/admin/freelancers" style={{ textDecoration: "none", color: "inherit" }}><Stat label="Freelancers to approve" value={x.freelancers} icon={<IUsers />} /></Link>
           <Link to="/app/admin/submissions" style={{ textDecoration: "none", color: "inherit" }}><Stat label="Deliveries to review" value={x.reviews} icon={<IShield />} /></Link>

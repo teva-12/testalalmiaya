@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
-import { api } from "../../api/client";
-import type { Project, Service } from "../../api/types";
+import { useEffect, useState, type FormEvent } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { api, ApiError } from "../../api/client";
+import type { ClientProfile, Project, Service, Solution } from "../../api/types";
 import { Async, ErrorBox, Field, PageHead, useAction, useAsync } from "../../ui/Components";
 import { useToast } from "../../ui/toast";
 
@@ -10,6 +10,26 @@ export default function NewProject() {
   const [title, setTitle] = useState(""); const [description, setDescription] = useState("");
   const [picked, setPicked] = useState<Record<number, string>>({});
   const a = useAction(); const nav = useNavigate(); const toast = useToast();
+  const [sp] = useSearchParams();
+  const solutionSlug = sp.get("solution");
+  // Projects belong to a business profile; a client without one sets it up first and then comes back here.
+  useEffect(() => {
+    api.get<ClientProfile>("/api/client-profile/profile").catch((e) => {
+      if (e instanceof ApiError && e.status === 404) nav(solutionSlug ? `/app/client?solution=${encodeURIComponent(solutionSlug)}` : "/app/client", { replace: true });
+    });
+  }, [nav, solutionSlug]);
+  // Arriving from a solution page: pre-select its service and start the title and description from it.
+  useEffect(() => {
+    if (!solutionSlug || !/^[a-z0-9-]{1,60}$/.test(solutionSlug)) return;
+    let alive = true;
+    api.get<Solution>(`/api/solutions/${solutionSlug}`).then((s) => {
+      if (!alive) return;
+      setTitle((t) => t || s.name);
+      setDescription((d) => d || `I would like to order: ${s.name}.`);
+      if (s.serviceId) setPicked((p) => (s.serviceId! in p ? p : { ...p, [s.serviceId!]: "" }));
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [solutionSlug]);
   const ids = Object.keys(picked).map(Number);
   const toggle = (id: number) => setPicked((p) => { const n = { ...p }; if (id in n) delete n[id]; else n[id] = ""; return n; });
   const submit = (e: FormEvent) => {
@@ -36,9 +56,9 @@ export default function NewProject() {
           <h3>Services</h3>
           <Async state={services}>{(list) => (
             <div className="stack sm">{list.filter((s) => s.isActive).map((s) => (
-              <div key={s.id} className="card flat stack sm" style={{ background: s.id in picked ? "var(--gold-soft)" : undefined }}>
+              <div key={s.id} className="card flat stack sm" style={{ background: s.id in picked ? "var(--sky-soft)" : undefined }}>
                 <label className="row" style={{ cursor: "pointer", flexWrap: "nowrap" }}>
-                  <input type="checkbox" style={{ width: 20, height: 20, accentColor: "var(--gold-deep)" }} checked={s.id in picked} onChange={() => toggle(s.id)} />
+                  <input type="checkbox" style={{ width: 20, height: 20, accentColor: "var(--navy)" }} checked={s.id in picked} onChange={() => toggle(s.id)} />
                   <span><strong>{s.name}</strong><br /><span className="muted small">{s.description}</span></span>
                 </label>
                 {s.id in picked && <textarea className="input" aria-label={`Details for ${s.name}`} placeholder="Anything specific for this service? (optional)" maxLength={1000} value={picked[s.id]} onChange={(e) => setPicked({ ...picked, [s.id]: e.target.value })} style={{ minHeight: 70 }} />}

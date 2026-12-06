@@ -108,6 +108,7 @@ public static class DependencyInjection
         services.Configure<AppLinkOptions>(configuration.GetSection(AppLinkOptions.SectionName));
         services.AddScoped<IEmailSender, SmtpEmailSender>();
         services.AddSingleton<IAppLinks, AppLinks>();
+        services.AddSingleton<IGoogleTokenVerifier, GoogleTokenVerifier>();
         services.AddScoped<IServiceRepository, ServiceRepository>();
         services.AddScoped<IProjectRepository, ProjectRepository>();
         services.AddScoped<IProjectServiceRepository, ProjectServiceRepository>();

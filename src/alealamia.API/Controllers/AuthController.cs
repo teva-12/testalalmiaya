@@ -43,6 +43,18 @@ namespace alealamia.API.Controllers
 
             return Ok(result);
         }
+        [HttpPost("google")]
+        public async Task<IActionResult> Google(GoogleLoginRequestDto dto)
+        {
+            var result = await _authService.GoogleLoginAsync(dto);
+
+            if (result.Succeeded)
+                return Ok(result);
+
+            // 409 tells the client to ask for an account type and call again with the same token.
+            return result.RequiresRole ? Conflict(result) : Unauthorized(result);
+        }
+
         [HttpPost("refresh")]
         [AllowAnonymous] 
         [ProducesResponseType(typeof(AuthResultDto), StatusCodes.Status200OK)]
