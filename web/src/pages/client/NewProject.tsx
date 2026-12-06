@@ -56,9 +56,9 @@ export default function NewProject() {
           <h3>Services</h3>
           <Async state={services}>{(list) => (
             <div className="stack sm">{list.filter((s) => s.isActive).map((s) => (
-              <div key={s.id} className="card flat stack sm" style={{ background: s.id in picked ? "var(--gold-soft)" : undefined }}>
+              <div key={s.id} className="card flat stack sm" style={{ background: s.id in picked ? "var(--sky-soft)" : undefined }}>
                 <label className="row" style={{ cursor: "pointer", flexWrap: "nowrap" }}>
-                  <input type="checkbox" style={{ width: 20, height: 20, accentColor: "var(--gold-deep)" }} checked={s.id in picked} onChange={() => toggle(s.id)} />
+                  <input type="checkbox" style={{ width: 20, height: 20, accentColor: "var(--navy)" }} checked={s.id in picked} onChange={() => toggle(s.id)} />
                   <span><strong>{s.name}</strong><br /><span className="muted small">{s.description}</span></span>
                 </label>
                 {s.id in picked && <textarea className="input" aria-label={`Details for ${s.name}`} placeholder="Anything specific for this service? (optional)" maxLength={1000} value={picked[s.id]} onChange={(e) => setPicked({ ...picked, [s.id]: e.target.value })} style={{ minHeight: 70 }} />}
