@@ -29,7 +29,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .muted { color: var(--text-2); } .small { font-size: .85rem; } .right { text-align: right; } .center { text-align: center; }
 .row { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; } .row.between { justify-content: space-between; }
-.stack { display: grid; gap: 1rem; } .stack.sm { gap: .5rem; } .stack.lg { gap: 1.5rem; }
+.stack { display: grid; gap: 1rem; align-content: start; } .stack.sm { gap: .5rem; } .stack.lg { gap: 1.5rem; }
 .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .grid.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .break { overflow-wrap: anywhere; }

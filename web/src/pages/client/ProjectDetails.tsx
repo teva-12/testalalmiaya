@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { api } from "../../api/client";
 import { intParam } from "../../api/safe";
 import type { MarketingPackage, Meeting, ProjectDetails as PD, Subscription } from "../../api/types";
 import { SubscriptionStatus } from "../../api/types";
-import { Async, Badge, ErrorBox, Modal, PageHead, useAction, useAsync } from "../../ui/Components";
+import { Async, Badge, ErrorBox, Field, Modal, PageHead, useAction, useAsync } from "../../ui/Components";
 import { fmtDate, fmtDateTime, fmtMoney, meetingStatus, projectStatus, subscriptionStatus } from "../../ui/format";
 import { useToast } from "../../ui/toast";
 
@@ -18,7 +18,7 @@ function Inner({ id }: { id: number }) {
   const p = useAsync(() => api.get<PD>(`/api/projects/${id}`), [id]);
   const subs = useAsync(() => api.get<Subscription[]>(`/api/projects/${id}/marketing`), [id]);
   const meetings = useAsync(() => api.get<Meeting[]>("/api/meetings"), []);
-  const [buy, setBuy] = useState(false); const [meet, setMeet] = useState(false);
+  const [buy, setBuy] = useState(false); const [meet, setMeet] = useState(false); const [edit, setEdit] = useState(false);
   const toast = useToast(); const a = useAction();
 
   const cancel = (sid: number) => { if (!confirm("Cancel this subscription?")) return; a.run(async () => { await api.post(`/api/projects/${id}/marketing/${sid}/cancel`); toast("Subscription cancelled."); subs.reload(); }); };
@@ -26,7 +26,7 @@ function Inner({ id }: { id: number }) {
   return (
     <Async state={p}>{(d) => (
       <>
-        <PageHead title={d.title} sub={`Created ${fmtDate(d.createdAt)}`} actions={<><Badge label={projectStatus(d.status)} /><Link to="/app/client" className="btn ghost sm">All projects</Link></>} />
+        <PageHead title={d.title} sub={`Created ${fmtDate(d.createdAt)}`} actions={<><Badge label={projectStatus(d.status)} />{(d.status === 0 || d.status === 1) && <button className="btn ghost sm" onClick={() => setEdit(true)}>Edit request</button>}<Link to="/app/client" className="btn ghost sm">All projects</Link></>} />
         <div className="grid two">
           <div className="card stack"><h3>Brief</h3><p className="break" style={{ whiteSpace: "pre-wrap" }}>{d.description}</p>
             <div><span className="muted small">Price</span><div><strong style={{ fontSize: "1.3rem" }}>{fmtMoney(d.finalPrice, d.currency)}</strong></div>{d.finalPrice === null && <span className="hint">Set after our team reviews the request.</span>}</div></div>
@@ -48,6 +48,7 @@ function Inner({ id }: { id: number }) {
                 <td className="right">{s.status === SubscriptionStatus.Active && <button className="btn ghost sm" onClick={() => cancel(s.id)}>Cancel</button>}</td></tr>)}</tbody></table></div>}
           </Async>
         </div>
+        {edit && <EditProject d={d} onClose={() => setEdit(false)} onDone={() => { setEdit(false); p.reload(); }} />}
         {buy && <BuyModal projectId={id} onClose={() => setBuy(false)} onDone={() => { setBuy(false); subs.reload(); }} />}
         {meet && <MeetingModal projectId={id} onClose={() => setMeet(false)} onDone={() => { setMeet(false); meetings.reload(); }} />}
       </>)}
@@ -82,6 +83,24 @@ export function MeetingModal({ projectId, onClose, onDone }: { projectId: number
         <ErrorBox error={a.error} />
         <button className="btn gold" disabled={!when || a.busy} onClick={() => a.run(async () => { await api.post("/api/meetings", { projectId, proposedAt: new Date(when).toISOString() }); toast("Meeting requested. We will confirm shortly."); onDone(); })}>Send request</button>
       </div>
+    </Modal>
+  );
+}
+
+function EditProject({ d, onClose, onDone }: { d: PD; onClose: () => void; onDone: () => void }) {
+  const [title, setTitle] = useState(d.title); const [description, setDescription] = useState(d.description); const [custom, setCustom] = useState(d.hasCustomization);
+  const a = useAction(); const toast = useToast();
+  const submit = (e: FormEvent) => { e.preventDefault(); a.run(async () => { await api.put(`/api/projects/${d.id}`, { title: title.trim(), description: description.trim(), hasCustomization: custom }); toast("Request updated."); onDone(); }); };
+  return (
+    <Modal title="Edit your request" onClose={onClose}>
+      <form className="stack" onSubmit={submit}>
+        <p className="muted small">You can edit the request until our team starts work on it.</p>
+        <Field id="pt" label="Project name"><input id="pt" className="input" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
+        <Field id="pd" label="What do you need?"><textarea id="pd" className="input" required maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
+        <label className="check"><input type="checkbox" checked={custom} onChange={(e) => setCustom(e.target.checked)} /> I need custom work beyond the standard package</label>
+        <ErrorBox error={a.error} />
+        <button className="btn gold" disabled={a.busy || !title.trim() || !description.trim()}>Save changes</button>
+      </form>
     </Modal>
   );
 }

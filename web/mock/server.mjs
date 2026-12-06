@@ -148,6 +148,11 @@ http.createServer(async (req, res) => {
   if (p === "/api/files") return send(res, 201, { id: nid(), originalFileName: "delivery.pdf", contentType: "application/pdf", sizeInBytes: 120000 });
   if (p === "/api/submissions/mine") return send(res, 200, submissions);
   if (p === "/api/submissions" && m === "POST") { const s = { id: nid(), taskId: body.taskId, submittedAt: now(), status: 0 }; submissions.push(s); tasks.find((v) => v.id === body.taskId).status = 3; return send(res, 201, s); }
+  if (p === "/api/task-offers" && m === "GET") return send(res, 200, paged(offers.filter((o) => !q.get("TaskId") || o.taskId === +q.get("TaskId")), q));
+  if ((x = p.match(/^\/api\/admin\/tasks\/(\d+)$/)) && m === "PUT") { const t = tasks.find((v) => v.id === +x[1]); Object.assign(t, { title: body.title, description: body.description, rewardAmount: body.rewardAmount, publishedDeadline: body.publishedDeadline }); return send(res, 200, t); }
+  if ((x = p.match(/^\/api\/admin\/tasks\/(\d+)\/required-skills$/)) && m === "PUT") { const t = tasks.find((v) => v.id === +x[1]); t.requiredSkills = (body.skillIds ?? []).map((i) => ({ skillId: i, skillName: skills.find((k) => k.id === i)?.name })); return send(res, 200, t.requiredSkills); }
+  if ((x = p.match(/^\/api\/admin\/tasks\/(\d+)\/deadline\/extend$/)) && m === "POST") { const t = tasks.find((v) => v.id === +x[1]); t.extensionDeadline = body.newDeadline; return send(res, 200, {}); }
+  if ((x = p.match(/^\/api\/projects\/(\d+)$/)) && m === "PUT") { const pr = projects.find((v) => v.id === +x[1]); Object.assign(pr, { title: body.title, description: body.description, hasCustomization: body.hasCustomization }); return send(res, 200, pr); }
   if (p === "/api/finance/summary") return send(res, 200, { freelancerProfileId: 1, totalEarnings: 500, totalDeductions: 0, netBalance: 500 });
   if (p === "/api/finance/ledger") return send(res, 200, ledger);
 
