@@ -28,6 +28,7 @@ namespace alealamia.Application
             services.AddScoped<ISupportMessageService, SupportMessageService>();
 
             services.AddScoped<IServiceManagementService, ServiceManagementService>();
+            services.AddScoped<ISolutionService, SolutionService>();
             services.AddScoped<IProjectService, ProjectService>();
             services.AddScoped<IProjectStatusService, ProjectStatusService>();
             services.AddScoped<IMeetingService, MeetingService>();
