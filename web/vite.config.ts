@@ -16,9 +16,8 @@ function csp(): Plugin {
       const policy = [
         "default-src 'self'",
         `script-src 'self'${g("https://accounts.google.com/gsi/client")}`,
-        `style-src 'self'${g("https://accounts.google.com/")}`,
-        // The Google button positions itself with style attributes; scripts and style elements stay locked down.
-        ...(google ? ["style-src-attr 'unsafe-inline'"] : []),
+        // The Google button injects its own <style>; scripts stay restricted to 'self' and Google's client.
+        `style-src 'self'${google ? " 'unsafe-inline' https://accounts.google.com/" : ""}`,
         "font-src 'self'",
         "img-src 'self' data: blob:",
         `connect-src 'self' ${api}${g("https://accounts.google.com/gsi/")}`,
