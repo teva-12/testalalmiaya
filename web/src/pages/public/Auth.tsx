@@ -119,11 +119,11 @@ export function Register() {
   const [f, setF] = useState({ firstName: "", lastName: "", email: "", password: "" });
   const [kind, setKind] = useState<"Client" | "Freelancer">(sp.get("role") === "Freelancer" ? "Freelancer" : "Client");
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
-  if (ready && user) return <Navigate to={homeFor(role)} replace />;
+  if (ready && user) return <Navigate to={safeRedirect(sp.get("next"), homeFor(role))} replace />;
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setBusy(true); setErr("");
-    try { const u = await register({ ...f, email: f.email.trim(), role: kind }); nav(homeFor(u.roles.includes("Freelancer") ? "Freelancer" : "Client"), { replace: true }); }
+    try { const u = await register({ ...f, email: f.email.trim(), role: kind }); nav(safeRedirect(sp.get("next"), homeFor(u.roles.includes("Freelancer") ? "Freelancer" : "Client")), { replace: true }); }
     catch (x) { setErr(msg(x)); } finally { setBusy(false); }
   };
   return (

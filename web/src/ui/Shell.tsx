@@ -39,6 +39,7 @@ const NAV: Record<Role, Group[]> = {
     ] },
     { title: "Catalog", items: [
       { to: "/app/admin/services", label: "Services", icon: <IBox /> },
+      { to: "/app/admin/solutions", label: "Solutions", icon: <IBox /> },
       { to: "/app/admin/tracks", label: "Tracks and skills", icon: <IList /> },
       { to: "/app/admin/marketing", label: "Marketing packages", icon: <IMega /> },
     ] },

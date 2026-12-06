@@ -6,6 +6,7 @@ import { Spinner } from "./ui/Components";
 import { Shell } from "./ui/Shell";
 import Landing from "./pages/public/Landing";
 import { Login, Register, ForgotPassword, ResetPassword } from "./pages/public/Auth";
+import { Solutions, SolutionPage } from "./pages/public/Solutions";
 
 const ClientHome = lazy(() => import("./pages/client/Projects"));
 const NewProject = lazy(() => import("./pages/client/NewProject"));
@@ -29,6 +30,7 @@ const AdminMeetings = lazy(() => import("./pages/admin/Meetings"));
 const AdminFreelancers = lazy(() => import("./pages/admin/Freelancers"));
 const AdminUsers = lazy(() => import("./pages/admin/Users"));
 const AdminServices = lazy(() => import("./pages/admin/Services"));
+const AdminSolutions = lazy(() => import("./pages/admin/Solutions"));
 const AdminMarketing = lazy(() => import("./pages/admin/Marketing"));
 const Support = lazy(() => import("./pages/shared/Support"));
 const Ticket = lazy(() => import("./pages/shared/Ticket"));
@@ -58,6 +60,8 @@ export default function App() {
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/solutions" element={<Solutions />} />
+          <Route path="/solutions/:slug" element={<SolutionPage />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/app" element={<Guard><Shell /></Guard>}>
@@ -84,6 +88,7 @@ export default function App() {
             <Route path="admin/freelancers" element={<Guard role="Admin"><AdminFreelancers /></Guard>} />
             <Route path="admin/users" element={<Guard role="Admin"><AdminUsers /></Guard>} />
             <Route path="admin/services" element={<Guard role="Admin"><AdminServices /></Guard>} />
+            <Route path="admin/solutions" element={<Guard role="Admin"><AdminSolutions /></Guard>} />
             <Route path="admin/marketing" element={<Guard role="Admin"><AdminMarketing /></Guard>} />
             <Route path="support" element={<Support />} />
             <Route path="support/:id" element={<Ticket />} />

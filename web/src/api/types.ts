@@ -23,6 +23,8 @@ export interface ProjectStatusHistory { id: number; oldStatus: number | null; ne
 export interface ProjectDetails extends Project { services: ProjectService[]; statusHistory: ProjectStatusHistory[] }
 export interface Service { id: number; name: string; description: string; isActive: boolean }
 
+export interface Solution { id: number; slug: string; name: string; tagline: string; description: string; features: string[]; demoUrl: string | null; serviceId: number | null; sortOrder: number; isActive: boolean }
+
 export interface Meeting { id: number; projectId: number; clientProfileId: number; proposedAt: string; status: number; adminNotes: string | null; reviewedAt: string | null; createdAt: string }
 
 export interface MarketingItem { id: number; marketingPackageId: number; name: string; description: string | null; defaultQuantity: number; isActive: boolean }

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { api, ApiError } from "../../api/client";
 import type { ClientProfile, Project } from "../../api/types";
 import { Async, Badge, Empty, ErrorBox, Field, PageHead, useAction, useAsync } from "../../ui/Components";
@@ -23,11 +23,16 @@ function ProfileSetup({ onDone }: { onDone: () => void }) {
 }
 
 export default function Projects() {
+  const [sp] = useSearchParams();
+  const pending = sp.get("solution");
   const profile = useAsync(async () => { try { return await api.get<ClientProfile>("/api/client-profile/profile"); } catch (e) { if (e instanceof ApiError && e.status === 404) return null; throw e; } });
   const projects = useAsync(() => api.get<Project[]>("/api/projects"));
 
   if (profile.loading && !profile.data && !profile.error) return <Async state={profile}>{() => null}</Async>;
   if (!profile.error && profile.data === null) return <><PageHead title="Welcome to Al-Alamia" sub="One quick step before your first project." /><ProfileSetup onDone={profile.reload} /></>;
+
+  // A new client who came from a solution page continues to the request form once the business profile exists.
+  if (pending && /^[a-z0-9-]{1,60}$/.test(pending) && profile.data) return <Navigate to={`/app/client/new?solution=${pending}`} replace />;
 
   return (
     <>

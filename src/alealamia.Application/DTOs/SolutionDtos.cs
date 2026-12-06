@@ -1,0 +1,48 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace alealamia.Application.DTOs.Solutions
+{
+    public class SolutionDto
+    {
+        public int Id { get; set; }
+        public string Slug { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string Tagline { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public List<string> Features { get; set; } = new();
+        public string? DemoUrl { get; set; }
+        public int? ServiceId { get; set; }
+        public int SortOrder { get; set; }
+        public bool IsActive { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+    }
+
+    public class SaveSolutionDto
+    {
+        [Required, StringLength(60), RegularExpression("^[a-z0-9]+(-[a-z0-9]+)*$", ErrorMessage = "The slug may only contain lower-case letters, digits and dashes.")]
+        public string Slug { get; set; } = string.Empty;
+
+        [Required, StringLength(150)]
+        public string Name { get; set; } = string.Empty;
+
+        [Required, StringLength(250)]
+        public string Tagline { get; set; } = string.Empty;
+
+        [Required, StringLength(4000)]
+        public string Description { get; set; } = string.Empty;
+
+        [MaxLength(20)]
+        public List<string> Features { get; set; } = new();
+
+        [StringLength(500)]
+        public string? DemoUrl { get; set; }
+
+        public int? ServiceId { get; set; }
+
+        [Range(0, 10000)]
+        public int SortOrder { get; set; }
+
+        public bool IsActive { get; set; } = true;
+    }
+}

@@ -64,3 +64,10 @@ Add these sections to `appsettings.Production.json` on the host. Nothing here go
 - The API stores its data-protection keys in `App_Data/keys` next to the application, so reset links survive a restart. Keep "Remove additional files at destination" **off** when publishing so the folder is not deleted.
 - A reset link is valid for one hour and can be used once.
 
+## Solutions catalogue (new table)
+
+1. Apply the migration `AddSolutions` to the database (Visual Studio: Package Manager Console, `Update-Database`, or generate a script with `Script-Migration` and run it on the host's database tool).
+2. Publish the API, then the web app (in this order: the web app reads `/api/solutions`).
+3. Add the five starter solutions once: `web\seed-solutions.ps1 -Api https://<api-site> -Email <admin email> -Password <admin password>`. It can be run again safely.
+4. Admins edit, hide and reorder solutions from **Solutions** in the admin menu.
+
