@@ -212,3 +212,6 @@ table.table { width: 100%; border-collapse: collapse; font-size: .93rem; }
 .grid.kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
 .split-hero .ghost-mark { display: none; }
 @media (max-width: 640px) { .card:has(> .table-wrap > .table.stackable) { background: transparent; border: 0; box-shadow: none; padding: 0; } }
+/* Keep the Google button tidy even before its own stylesheet has applied */
+.google-slot { overflow: hidden; }
+.google-slot svg { width: 20px; height: 20px; max-width: 20px; }
