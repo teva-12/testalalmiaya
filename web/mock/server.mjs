@@ -15,6 +15,8 @@ const users = [
 const tokens = new Map(); const refresh = new Map();
 
 const clientProfiles = { "u-client": { id: 1, businessName: "Nile Bites", businessType: "Restaurant", websiteUrl: "https://example.com" } };
+const solutions = ["pos|Cashier system (POS)|Take orders, print receipts and track stock from one screen.", "website|Business website|A professional website that shows your menu.", "mobile-app|Customer mobile app|Let customers order from their phone.", "order-sync|Online orders on your cashier|Every channel on one cashier screen.", "attendance|Attendance and remote management|Know who is on shift from anywhere."]
+  .map((t, i) => { const [slug, name, tagline] = t.split("|"); return { id: i + 1, slug, name, tagline, description: `${name}: a complete solution for restaurants, cafes and shops.`, features: ["Easy to use", "Reports", "Support included"], demoUrl: null, serviceId: 1, sortOrder: i + 1, isActive: true }; });
 const services = [
   { id: 1, name: "Social media content", description: "Weekly posts designed and written for your brand.", isActive: true },
   { id: 2, name: "Reels & short video", description: "Scripted, shot and edited short videos.", isActive: true },
@@ -71,6 +73,8 @@ http.createServer(async (req, res) => {
   if (p === "/api/Auth/register") { if (users.some((v) => v.email === String(body.email).toLowerCase())) return send(res, 400, { succeeded: false, errors: ["This email is already registered."] }); const u = { id: "u" + nid(), email: String(body.email).toLowerCase(), firstName: body.firstName, lastName: body.lastName, fullName: `${body.firstName} ${body.lastName}`, roles: [body.role], isActive: true, createdAt: now(), password: body.password }; users.push(u); return send(res, 200, { succeeded: true, data: null, errors: [] }); }
   if (p === "/api/Auth/refresh") { const id = refresh.get(body.refreshToken); const u = users.find((v) => v.id === id); return u ? send(res, 200, mkAuth(u)) : send(res, 401, { succeeded: false, errors: ["expired"] }); }
   if (p === "/api/Auth/logout") return send(res, 200, {});
+  if (p === "/api/solutions") return send(res, 200, solutions.filter((v) => v.isActive));
+  if ((x = p.match(/^\/api\/solutions\/([a-z0-9-]+)$/))) { const v = solutions.find((y) => y.slug === x[1] && y.isActive); return v ? send(res, 200, v) : problem(res, 404, "Not found"); }
   if (!me) return problem(res, 401, "Unauthorized");
 
   if (p === "/api/notifications/unread-count") return send(res, 200, { count: notifications.filter((n) => n.userId === uid && !n.isRead).length });
@@ -82,6 +86,8 @@ http.createServer(async (req, res) => {
 
   if (p === "/api/client-profile/profile") return clientProfiles[uid] ? send(res, 200, clientProfiles[uid]) : problem(res, 404, "No profile");
   if (p === "/api/client-profile" && m === "POST") { clientProfiles[uid] = { id: nid(), ...body }; return send(res, 201, clientProfiles[uid]); }
+  if (p === "/api/admin/solutions") { if (m === "POST") { const v = { id: nid(), ...body }; solutions.push(v); return send(res, 201, v); } return send(res, 200, solutions); }
+  if ((x = p.match(/^\/api\/admin\/solutions\/(\d+)$/)) && m === "PUT") { const v = solutions.find((y) => y.id === +x[1]); Object.assign(v, body); return send(res, 200, v); }
   if (p === "/api/services") return send(res, 200, services.filter((s) => s.isActive));
   if (p === "/api/admin/services") { if (m === "POST") { const s = { id: nid(), isActive: true, ...body }; services.push(s); return send(res, 201, s); } return send(res, 200, services); }
   if ((x = p.match(/^\/api\/admin\/services\/(\d+)$/)) && m === "PUT") { Object.assign(services.find((s) => s.id === +x[1]), body); return send(res, 200, {}); }
