@@ -25,6 +25,7 @@ namespace alealamia.Application.Services
         private readonly IJwtService _jwtService;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IRefreshTokenRepository _refreshTokens;
+        private readonly IGoogleTokenVerifier _google;
         private readonly ILogger<AuthService> _logger;
 
         public AuthService(
@@ -32,8 +33,10 @@ namespace alealamia.Application.Services
             IJwtService jwtService,
             IUnitOfWork unitOfWork,
             IRefreshTokenRepository refreshTokens,
+            IGoogleTokenVerifier google,
             ILogger<AuthService> logger)
         {
+            _google = google;
             _identityService = identityService;
             _jwtService = jwtService;
             _unitOfWork = unitOfWork;
@@ -157,6 +160,85 @@ namespace alealamia.Application.Services
                 return Failed(new[] { LoginFailedMessage });
             }
         }
+
+        // ------------------------------------------------------------------
+        // Google sign-in: existing accounts are matched by verified e-mail; new ones need a chosen role.
+        // ------------------------------------------------------------------
+        public const string GoogleFailedMessage = "Google sign-in failed. Please try again.";
+        public const string RoleRequiredMessage = "Choose an account type to continue.";
+
+        public async Task<AuthResultDto> GoogleLoginAsync(GoogleLoginRequestDto dto)
+        {
+            if (dto is null || string.IsNullOrWhiteSpace(dto.IdToken))
+                return Failed(new[] { GoogleFailedMessage });
+
+            try
+            {
+                var identity = await _google.VerifyAsync(dto.IdToken);
+
+                if (identity is null || !identity.EmailVerified || string.IsNullOrWhiteSpace(identity.Email))
+                    return Failed(new[] { GoogleFailedMessage });
+
+                var existing = await _identityService.GetUserByEmailAsync(identity.Email);
+
+                if (existing != null)
+                {
+                    if (!await _identityService.IsActiveAsync(existing.Id))
+                        return Failed(new[] { "Your account is inactive." });
+
+                    return await GenerateAuthResponseAsync(existing.Id);
+                }
+
+                if (dto.Role != AppRoles.Client && dto.Role != AppRoles.Freelancer)
+                {
+                    var needRole = Failed(new[] { RoleRequiredMessage });
+                    needRole.RequiresRole = true;
+                    return needRole;
+                }
+
+                await _unitOfWork.BeginTransactionAsync();
+
+                try
+                {
+                    // The account has no usable password of its own: a random one is set and never shown.
+                    // The person can later choose one through "Forgot password".
+                    var created = await CreateUserAsync(
+                        string.IsNullOrWhiteSpace(identity.FirstName) ? identity.Email.Split('@')[0] : identity.FirstName,
+                        string.IsNullOrWhiteSpace(identity.LastName) ? "-" : identity.LastName,
+                        identity.Email,
+                        RandomPassword());
+
+                    if (!created.Succeeded)
+                    {
+                        await _unitOfWork.RollbackTransactionAsync();
+                        return Failed(created.Errors);
+                    }
+
+                    if (!await _identityService.AddToRoleAsync(created.UserId!, dto.Role!))
+                        throw new InvalidOperationException("Failed to assign user role.");
+
+                    var response = await GenerateAuthResponseAsync(created.UserId!);
+
+                    await _unitOfWork.CommitTransactionAsync();
+
+                    return response;
+                }
+                catch
+                {
+                    await SafeRollbackAsync();
+                    throw;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Google sign-in failed.");
+
+                return Failed(new[] { GoogleFailedMessage });
+            }
+        }
+
+        private static string RandomPassword() =>
+            "Aa1!" + Convert.ToBase64String(RandomNumberGenerator.GetBytes(24)).Replace('+', 'x').Replace('/', 'y');
 
         // ------------------------------------------------------------------
         // Refresh (rotation + reuse detection)

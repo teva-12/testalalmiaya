@@ -10,6 +10,7 @@ namespace alealamia.Application.Interfaces.Services
     {
         Task<AuthResultDto> RegisterAsync(RegisterRequestDto dto);
         Task<AuthResultDto> LoginAsync(LoginRequestDto dto);
+        Task<AuthResultDto> GoogleLoginAsync(GoogleLoginRequestDto dto);
         Task<AuthResultDto> RefreshAsync(RefreshTokenRequestDto dto);
         Task<ResultDto> LogoutAsync(RefreshTokenRequestDto dto);
     }

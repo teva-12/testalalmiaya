@@ -1,4 +1,4 @@
-using alealamia.Application.DTOs.Auth;
+﻿using alealamia.Application.DTOs.Auth;
 using alealamia.Application.DTOs.Identity;
 using alealamia.Application.Interfaces.Repositories;
 using alealamia.Application.Interfaces.Services;
@@ -44,6 +44,7 @@ public class AuthServiceLoginTests
             _jwt,
             Substitute.For<IUnitOfWork>(),
             Substitute.For<IRefreshTokenRepository>(),
+            Substitute.For<IGoogleTokenVerifier>(),
             Substitute.For<ILogger<AuthService>>());
     }
 
