@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Logo } from "../../ui/Logo";
 import { SiteFooter } from "../../ui/SiteFooter";
+import { LangSwitch, tr } from "../../i18n";
 
 const CONTACT = "alalamia.platform@gmail.com";
 const UPDATED = "6 December 2026";
@@ -8,7 +9,7 @@ const UPDATED = "6 December 2026";
 function LegalFrame({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="public">
-      <div className="topline"><Logo sub="Your online presence, world-class" /><Link className="btn ghost sm" to="/">Home</Link></div>
+      <div className="topline"><Logo sub={tr("Your online presence, world-class")} /><div className="row"><LangSwitch /><Link className="btn ghost sm" to="/">{tr("Home")}</Link></div></div>
       <main className="section legal">
         <h1>{title}</h1>
         <p className="muted small">Last updated {UPDATED}</p>
@@ -21,7 +22,7 @@ function LegalFrame({ title, children }: { title: string; children: React.ReactN
 
 export function Privacy() {
   return (
-    <LegalFrame title="Privacy Policy">
+    <LegalFrame title={tr("Privacy Policy")}>
       <p>Al-Alamia ("we", "us") runs a platform that connects business owners with vetted freelancers and manages their online presence. This policy explains what we collect, why, and the choices you have.</p>
       <h2>What we collect</h2>
       <ul>
@@ -51,7 +52,7 @@ export function Privacy() {
 
 export function Terms() {
   return (
-    <LegalFrame title="Terms of Service">
+    <LegalFrame title={tr("Terms of Service")}>
       <p>By creating an account or using Al-Alamia you agree to these terms.</p>
       <h2>The service</h2>
       <p>Al-Alamia lets business owners request managed online-presence services and lets approved freelancers deliver tasks on those projects. We review projects, set prices and manage delivery.</p>
@@ -62,7 +63,7 @@ export function Terms() {
       </ul>
       <h2>Clients</h2>
       <p>A project begins when we confirm its scope and price. You agree to provide the material and approvals needed to deliver it, and to pay the agreed price.</p>
-      <h2>Freelancers</h2>
+      <h2>{tr("Freelancers")}</h2>
       <p>You agree to deliver accepted tasks on time and to the agreed quality, to submit only work you have the right to use, and to keep client information confidential. Payments follow the task terms shown to you before you accept.</p>
       <h2>Acceptable use</h2>
       <p>Do not misuse the platform: no unlawful, misleading or infringing content, no attempts to break its security, and no sharing of other people's data.</p>

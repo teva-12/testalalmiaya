@@ -6,6 +6,7 @@ import { TaskStatus, type Paged, type Offer, type Skill, type TaskDetails } from
 import { Async, Badge, CheckGroup, ErrorBox, Field, Modal, PageHead, useAction, useAsync } from "../../ui/Components";
 import { fmtDate, fmtDateTime, fmtMoney, offerStatus, taskStatus } from "../../ui/format";
 import { useToast } from "../../ui/toast";
+import { tr } from "../../i18n";
 
 interface Eligible { freelancerProfileId: number; userId: string; acceptedThisMonth: number; remainingThisMonth: number }
 interface Assignment { freelancerProfileId: number; status: number; assignedAt: string | null }
@@ -30,17 +31,17 @@ function Inner({ id }: { id: number }) {
   return (
     <Async state={t}>{(d) => (
       <>
-        <PageHead title={d.title} sub={`Task #${d.id} · due ${fmtDate(d.extensionDeadline ?? d.publishedDeadline)}`} actions={<><Badge label={taskStatus(d.status)} /><Link className="btn ghost sm" to="/app/admin/tasks">All tasks</Link></>} />
+        <PageHead title={d.title} sub={tr("Task #{id} · due {date}", { id: d.id, date: fmtDate(d.extensionDeadline ?? d.publishedDeadline) })} actions={<><Badge label={taskStatus(d.status)} /><Link className="btn ghost sm" to="/app/admin/tasks">{tr("All tasks")}</Link></>} />
         <ErrorBox error={a.error} />
         <div className="grid two">
-          <div className="card stack"><h3>Brief</h3><p className="break" style={{ whiteSpace: "pre-wrap" }}>{d.description}</p><div><span className="muted small">Reward</span><div><strong style={{ fontSize: "1.3rem" }}>{fmtMoney(d.rewardAmount)}</strong></div></div>
+          <div className="card stack"><h3>{tr("Brief")}</h3><p className="break" style={{ whiteSpace: "pre-wrap" }}>{d.description}</p><div><span className="muted small">{tr("Reward")}</span><div><strong style={{ fontSize: "1.3rem" }}>{fmtMoney(d.rewardAmount)}</strong></div></div>
             {d.requiredSkills.length > 0 && <div className="row">{d.requiredSkills.map((s) => <span key={s.skillId} className="badge">{s.skillName}</span>)}</div>}
-            <div className="row">{(d.status === TaskStatus.Draft || d.status === TaskStatus.Published) && <button className="btn ghost" onClick={() => setEdit(true)}>Edit task</button>}{(d.status === TaskStatus.Assigned || d.status === TaskStatus.RevisionRequested) && <button className="btn ghost" onClick={() => setExtend(true)}>Extend deadline</button>}{d.status === TaskStatus.Draft && <button className="btn gold" disabled={a.busy} onClick={publish}>Publish and send offers</button>}{(d.status === TaskStatus.Draft || d.status === TaskStatus.Published) && <button className="btn ghost" disabled={a.busy} onClick={cancel}>Cancel task</button>}</div></div>
-          <div className="card stack"><h3>Assignment</h3><Async state={asg}>{(x) => x ? <p>Assigned to freelancer #{x.freelancerProfileId}{x.assignedAt ? ` on ${fmtDateTime(x.assignedAt)}` : ""}.</p> : <p className="muted">Nobody has accepted this task yet.</p>}</Async></div>
+            <div className="row">{(d.status === TaskStatus.Draft || d.status === TaskStatus.Published) && <button className="btn ghost" onClick={() => setEdit(true)}>{tr("Edit task")}</button>}{(d.status === TaskStatus.Assigned || d.status === TaskStatus.RevisionRequested) && <button className="btn ghost" onClick={() => setExtend(true)}>{tr("Extend deadline")}</button>}{d.status === TaskStatus.Draft && <button className="btn gold" disabled={a.busy} onClick={publish}>{tr("Publish and send offers")}</button>}{(d.status === TaskStatus.Draft || d.status === TaskStatus.Published) && <button className="btn ghost" disabled={a.busy} onClick={cancel}>{tr("Cancel task")}</button>}</div></div>
+          <div className="card stack"><h3>{tr("Assignment")}</h3><Async state={asg}>{(x) => x ? <p>Assigned to freelancer #{x.freelancerProfileId}{x.assignedAt ? ` on ${fmtDateTime(x.assignedAt)}` : ""}.</p> : <p className="muted">{tr("Nobody has accepted this task yet.")}</p>}</Async></div>
         </div>
-        {d.status === TaskStatus.Published && <div className="card stack" style={{ marginTop: "1rem" }}><h3>Eligible freelancers</h3><Async state={elig}>{(l) => l.length === 0 ? <p className="muted">No eligible freelancers right now.</p> : <div className="table-wrap"><table className="table stackable"><thead><tr><th>Freelancer</th><th className="num">Accepted this month</th><th className="num">Remaining</th><th /></tr></thead><tbody>{l.map((e) => <tr key={e.freelancerProfileId}><td data-label="Freelancer">#{e.freelancerProfileId}</td><td data-label="Accepted" className="num">{e.acceptedThisMonth}</td><td data-label="Remaining" className="num">{e.remainingThisMonth}</td><td className="right"><button className="btn ghost sm" onClick={() => assign(e.freelancerProfileId)}>Assign</button></td></tr>)}</tbody></table></div>}</Async></div>}
-        <div className="card stack" style={{ marginTop: "1rem" }}><h3>Offers</h3><Async state={offers}>{(o) => !o || o.items.length === 0 ? <p className="muted">No offers have been sent for this task.</p> : <div className="table-wrap"><table className="table stackable"><thead><tr><th>Freelancer</th><th>Status</th><th>Sent</th><th>Responded</th></tr></thead><tbody>{o.items.map((x) => <tr key={x.id}><td data-label="Freelancer">#{x.freelancerProfileId}</td><td data-label="Status"><Badge label={{ ...offerStatus(x.status), text: ["Pending", "Accepted", "Declined", "Expired", "Closed"][x.status] ?? "—" }} /></td><td data-label="Sent">{fmtDateTime(x.sentAt)}</td><td data-label="Responded">{x.respondedAt ? fmtDateTime(x.respondedAt) : "—"}</td></tr>)}</tbody></table></div>}</Async></div>
-        {d.statusHistory && d.statusHistory.length > 0 && <div className="card" style={{ marginTop: "1rem" }}><h3>History</h3><ul className="timeline">{[...d.statusHistory].reverse().map((h) => <li key={h.id}><Badge label={taskStatus(h.newStatus)} /> <span className="muted small">{fmtDateTime(h.changedAt)}</span>{h.notes && <div className="small break">{h.notes}</div>}</li>)}</ul></div>}
+        {d.status === TaskStatus.Published && <div className="card stack" style={{ marginTop: "1rem" }}><h3>{tr("Eligible freelancers")}</h3><Async state={elig}>{(l) => l.length === 0 ? <p className="muted">{tr("No eligible freelancers right now.")}</p> : <div className="table-wrap"><table className="table stackable"><thead><tr><th>{tr("Freelancer")}</th><th className="num">{tr("Accepted this month")}</th><th className="num">{tr("Remaining")}</th><th /></tr></thead><tbody>{l.map((e) => <tr key={e.freelancerProfileId}><td data-label={tr("Freelancer")}>#{e.freelancerProfileId}</td><td data-label={tr("Accepted")} className="num">{e.acceptedThisMonth}</td><td data-label={tr("Remaining")} className="num">{e.remainingThisMonth}</td><td className="right"><button className="btn ghost sm" onClick={() => assign(e.freelancerProfileId)}>{tr("Assign")}</button></td></tr>)}</tbody></table></div>}</Async></div>}
+        <div className="card stack" style={{ marginTop: "1rem" }}><h3>{tr("Offers")}</h3><Async state={offers}>{(o) => !o || o.items.length === 0 ? <p className="muted">{tr("No offers have been sent for this task.")}</p> : <div className="table-wrap"><table className="table stackable"><thead><tr><th>{tr("Freelancer")}</th><th>{tr("Status")}</th><th>{tr("Sent")}</th><th>{tr("Responded")}</th></tr></thead><tbody>{o.items.map((x) => <tr key={x.id}><td data-label={tr("Freelancer")}>#{x.freelancerProfileId}</td><td data-label={tr("Status")}><Badge label={{ ...offerStatus(x.status), text: ["Pending", "Accepted", "Declined", "Expired", "Closed"][x.status] ?? "—" }} /></td><td data-label={tr("Sent")}>{fmtDateTime(x.sentAt)}</td><td data-label={tr("Responded")}>{x.respondedAt ? fmtDateTime(x.respondedAt) : "—"}</td></tr>)}</tbody></table></div>}</Async></div>
+        {d.statusHistory && d.statusHistory.length > 0 && <div className="card" style={{ marginTop: "1rem" }}><h3>{tr("History")}</h3><ul className="timeline">{[...d.statusHistory].reverse().map((h) => <li key={h.id}><Badge label={taskStatus(h.newStatus)} /> <span className="muted small">{fmtDateTime(h.changedAt)}</span>{h.notes && <div className="small break">{h.notes}</div>}</li>)}</ul></div>}
         {edit && <EditTask task={d} onClose={() => setEdit(false)} onDone={() => { setEdit(false); refresh(); }} />}
         {extend && <ExtendDeadline id={id} current={d.extensionDeadline ?? d.publishedDeadline} onClose={() => setExtend(false)} onDone={() => { setExtend(false); refresh(); }} />}
       </>)}</Async>
@@ -59,17 +60,17 @@ function EditTask({ task, onClose, onDone }: { task: TaskDetails; onClose: () =>
     await api.put(`/api/admin/tasks/${task.id}/required-skills`, { skillIds: skills });
     toast("Task updated."); onDone(); }); };
   return (
-    <Modal title="Edit task" onClose={onClose}>
+    <Modal title={tr("Edit task")} onClose={onClose}>
       <form className="stack" onSubmit={submit}>
-        <Field id="et" label="Title"><input id="et" className="input" required maxLength={200} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
-        <Field id="ed" label="Description"><textarea id="ed" className="input" required maxLength={4000} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
+        <Field id="et" label={tr("Title")}><input id="et" className="input" required maxLength={200} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
+        <Field id="ed" label={tr("Description")}><textarea id="ed" className="input" required maxLength={4000} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
         <div className="grid" style={{ gridTemplateColumns: "1fr 1fr" }}>
-          <Field id="er" label="Freelancer reward (EGP)"><input id="er" className="input" type="number" min={1} step="0.01" required value={f.rewardAmount} onChange={(e) => setF({ ...f, rewardAmount: e.target.value })} /></Field>
-          <Field id="el" label="Deadline"><input id="el" className="input" type="datetime-local" required value={f.deadline} onChange={(e) => setF({ ...f, deadline: e.target.value })} /></Field>
+          <Field id="er" label={tr("Freelancer reward (EGP)")}><input id="er" className="input" type="number" min={1} step="0.01" required value={f.rewardAmount} onChange={(e) => setF({ ...f, rewardAmount: e.target.value })} /></Field>
+          <Field id="el" label={tr("Deadline")}><input id="el" className="input" type="datetime-local" required value={f.deadline} onChange={(e) => setF({ ...f, deadline: e.target.value })} /></Field>
         </div>
-        <div className="field"><label>Required skills</label><Async state={sk}>{(l) => <CheckGroup options={l.filter((x) => x.isActive).map((x) => ({ id: x.id, name: x.name }))} value={skills} onChange={setSkills} />}</Async></div>
+        <div className="field"><label>{tr("Required skills")}</label><Async state={sk}>{(l) => <CheckGroup options={l.filter((x) => x.isActive).map((x) => ({ id: x.id, name: x.name }))} value={skills} onChange={setSkills} />}</Async></div>
         <ErrorBox error={a.error} />
-        <button className="btn gold" disabled={a.busy || !f.title || !f.description || !(Number(f.rewardAmount) > 0) || !f.deadline || skills.length === 0}>Save changes</button>
+        <button className="btn gold" disabled={a.busy || !f.title || !f.description || !(Number(f.rewardAmount) > 0) || !f.deadline || skills.length === 0}>{tr("Save changes")}</button>
       </form>
     </Modal>
   );
@@ -80,13 +81,13 @@ function ExtendDeadline({ id, current, onClose, onDone }: { id: number; current:
   const a = useAction(); const toast = useToast();
   const submit = (e: FormEvent) => { e.preventDefault(); a.run(async () => { await api.post(`/api/admin/tasks/${id}/deadline/extend`, { newDeadline: new Date(when).toISOString(), reason: reason.trim() || null }); toast("Deadline extended."); onDone(); }); };
   return (
-    <Modal title="Extend deadline" onClose={onClose}>
+    <Modal title={tr("Extend deadline")} onClose={onClose}>
       <form className="stack" onSubmit={submit}>
         <p className="muted small">Current deadline: {fmtDateTime(current)}</p>
-        <Field id="nd" label="New deadline"><input id="nd" className="input" type="datetime-local" required min={localInput(current)} value={when} onChange={(e) => setWhen(e.target.value)} /></Field>
-        <Field id="rs" label="Reason (shown in the history)"><input id="rs" className="input" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
+        <Field id="nd" label={tr("New deadline")}><input id="nd" className="input" type="datetime-local" required min={localInput(current)} value={when} onChange={(e) => setWhen(e.target.value)} /></Field>
+        <Field id="rs" label={tr("Reason (shown in the history)")}><input id="rs" className="input" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
         <ErrorBox error={a.error} />
-        <button className="btn gold" disabled={a.busy || !when}>Extend</button>
+        <button className="btn gold" disabled={a.busy || !when}>{tr("Extend")}</button>
       </form>
     </Modal>
   );

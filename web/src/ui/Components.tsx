@@ -1,24 +1,25 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ApiError } from "../api/client";
 import type { Label } from "./format";
+import { tr } from "../i18n";
 
-export function Badge({ label }: { label: Label }) { return <span className={`badge ${label.tone}`}>{label.text}</span>; }
-export function Spinner() { return <div className="spinner" role="status" aria-label="Loading" />; }
+export function Badge({ label }: { label: Label }) { return <span className={`badge ${label.tone}`}>{tr(label.text)}</span>; }
+export function Spinner() { return <div className="spinner" role="status" aria-label={tr("Loading")} />; }
 export function Empty({ title, children, icon }: { title: string; children?: ReactNode; icon?: ReactNode }) {
-  return <div className="empty"><div className="arch">{icon}</div><h3>{title}</h3>{children}</div>;
+  return <div className="empty"><div className="arch">{icon}</div><h3>{tr(title)}</h3>{children}</div>;
 }
 export function PageHead({ title, sub, actions }: { title: string; sub?: string; actions?: ReactNode }) {
-  return <div className="page-head"><div><h1>{title}</h1>{sub && <p>{sub}</p>}</div>{actions && <div className="row">{actions}</div>}</div>;
+  return <div className="page-head"><div><h1>{tr(title)}</h1>{sub && <p>{tr(sub)}</p>}</div>{actions && <div className="row">{actions}</div>}</div>;
 }
 export function ErrorBox({ error }: { error: unknown }) {
   if (!error) return null;
-  return <div className="alert" role="alert">{error instanceof ApiError ? error.message : "Something went wrong. Please try again."}</div>;
+  return <div className="alert" role="alert">{error instanceof ApiError ? error.message : tr("Something went wrong. Please try again.")}</div>;
 }
 export function Field({ label, hint, children, id }: { label: string; hint?: string; children: ReactNode; id: string }) {
-  return <div className="field"><label htmlFor={id}>{label}</label>{children}{hint && <span className="hint">{hint}</span>}</div>;
+  return <div className="field"><label htmlFor={id}>{tr(label)}</label>{children}{hint && <span className="hint">{tr(hint)}</span>}</div>;
 }
 export function Stat({ label, value, icon }: { label: string; value: ReactNode; icon?: ReactNode }) {
-  return <div className="card stat">{icon && <div className="ic">{icon}</div>}<div className="v">{value}</div><div className="k">{label}</div></div>;
+  return <div className="card stat">{icon && <div className="ic">{icon}</div>}<div className="v">{value}</div><div className="k">{tr(label)}</div></div>;
 }
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -32,8 +33,8 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   }, [onClose]);
   return (
     <div className="modal-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
-        <div className="row between" style={{ marginBottom: ".75rem" }}><h2 style={{ margin: 0 }}>{title}</h2><button className="btn ghost sm" onClick={onClose} aria-label="Close">✕</button></div>
+      <div className="modal" role="dialog" aria-modal="true" aria-label={tr(title)} tabIndex={-1} ref={ref}>
+        <div className="row between" style={{ marginBottom: ".75rem" }}><h2 style={{ margin: 0 }}>{tr(title)}</h2><button className="btn ghost sm" onClick={onClose} aria-label={tr("Close")}>✕</button></div>
         {children}
       </div>
     </div>

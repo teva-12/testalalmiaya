@@ -7,14 +7,15 @@ import type { Solution } from "../../api/types";
 import { Async, Empty, useAsync } from "../../ui/Components";
 import { Logo } from "../../ui/Logo";
 import { hasDemo, SolutionDemo } from "./SolutionDemos";
+import { LangSwitch, tr } from "../../i18n";
 
 function PublicPage({ children }: { children: ReactNode }) {
   const { user, role } = useAuth();
   return (
     <div className="public">
       <div className="topline">
-        <Logo sub="Your online presence, world-class" />
-        <div className="row"><Link className="btn ghost sm" to="/">Home</Link>{user ? <Link className="btn gold sm" to={role === "Admin" ? "/app/admin" : role === "Freelancer" ? "/app/freelancer" : "/app/client"}>My account</Link> : <Link className="btn gold sm" to="/login">Sign in</Link>}</div>
+        <Logo sub={tr("Your online presence, world-class")} />
+        <div className="row"><LangSwitch /><Link className="btn ghost sm" to="/">{tr("Home")}</Link>{user ? <Link className="btn gold sm" to={role === "Admin" ? "/app/admin" : role === "Freelancer" ? "/app/freelancer" : "/app/client"}>{tr("My account")}</Link> : <Link className="btn gold sm" to="/login">{tr("Sign in")}</Link>}</div>
       </div>
       <main className="section stack lg">{children}</main>
       <SiteFooter />
@@ -26,15 +27,15 @@ export function Solutions() {
   const list = useAsync(() => api.get<Solution[]>("/api/solutions"));
   return (
     <PublicPage>
-      <div><h1>Solutions for your business</h1>
+      <div><h1>{tr("Solutions for your business")}</h1>
         <p className="muted" style={{ maxWidth: "70ch" }}>Ready-made systems for restaurants, cafés and shops. Open any solution, try the demo, then ask us for it.</p></div>
       <Async state={list}>{(items) => items.length === 0
-        ? <Empty title="No solutions yet">Please check back soon.</Empty>
+        ? <Empty title={tr("No solutions yet")}>{tr("Please check back soon.")}</Empty>
         : <div className="grid two">{items.map((s) => (
           <div key={s.id} className="card stack">
             <h3 style={{ margin: 0 }} className="break">{s.name}</h3>
             <p className="muted break">{s.tagline}</p>
-            <Link className="btn gold" style={{ justifySelf: "start" }} to={`/solutions/${s.slug}`}>See the demo</Link>
+            <Link className="btn gold" style={{ justifySelf: "start" }} to={`/solutions/${s.slug}`}>{tr("See the demo")}</Link>
           </div>))}</div>}
       </Async>
     </PublicPage>
@@ -49,7 +50,7 @@ export function SolutionPage() {
   return (
     <PublicPage>
       <p><Link to="/solutions">← All solutions</Link></p>
-      {notFound ? <Empty title="Solution not found">It may have been removed. <Link to="/solutions">See all solutions</Link>.</Empty> : (
+      {notFound ? <Empty title={tr("Solution not found")}>{tr("It may have been removed.")} <Link to="/solutions">{tr("See all solutions")}</Link>.</Empty> : (
         <Async state={state}>{(s) => {
           const target = `/app/client/new?solution=${encodeURIComponent(s.slug)}`;
           return (
@@ -57,18 +58,18 @@ export function SolutionPage() {
               <div><h1 className="break">{s.name}</h1><p className="lead muted break">{s.tagline}</p></div>
               <div className="grid two">
                 <div className="stack">
-                  {hasDemo(s.slug) ? <SolutionDemo slug={s.slug} /> : <div className="card"><p className="muted">A live demo for this solution is coming soon.</p></div>}
-                  <p className="muted small">This is an interactive preview. Nothing you do here is saved.</p>
+                  {hasDemo(s.slug) ? <SolutionDemo slug={s.slug} /> : <div className="card"><p className="muted">{tr("A live demo for this solution is coming soon.")}</p></div>}
+                  <p className="muted small">{tr("This is an interactive preview. Nothing you do here is saved.")}</p>
                 </div>
                 <div className="card stack">
                   <p className="break" style={{ whiteSpace: "pre-line" }}>{s.description}</p>
                   {s.features.length > 0 && <ul className="stack sm" style={{ paddingInlineStart: "1.2rem", margin: 0 }}>{s.features.map((f) => <li key={f} className="break">{f}</li>)}</ul>}
                   {role === "Client"
-                    ? <Link className="btn gold" to={target}>Request this solution</Link>
+                    ? <Link className="btn gold" to={target}>{tr("Request this solution")}</Link>
                     : user
-                      ? <p className="muted small">Sign in with a business account to request this solution.</p>
-                      : <Link className="btn gold" to={`/register?role=Client&next=${encodeURIComponent(target)}`}>Request this solution</Link>}
-                  {!user && <p className="muted small">Already registered? <Link to={`/login?next=${encodeURIComponent(target)}`}>Sign in</Link></p>}
+                      ? <p className="muted small">{tr("Sign in with a business account to request this solution.")}</p>
+                      : <Link className="btn gold" to={`/register?role=Client&next=${encodeURIComponent(target)}`}>{tr("Request this solution")}</Link>}
+                  {!user && <p className="muted small">{tr("Already registered?")} <Link to={`/login?next=${encodeURIComponent(target)}`}>{tr("Sign in")}</Link></p>}
                 </div>
               </div>
             </div>);

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 // Inlined into the JS bundle (data URI) so the logo never depends on separate files being uploaded.
 import markColor from "../assets/alamia-mark-color.svg?inline";
 import markDark from "../assets/alamia-mark-dark.svg?inline";
+import { tr } from "../i18n";
 
 /** Official Al-Alamia mark (from /brand) + wordmark lockup, as in the design prototype. */
 export function Mark({ size = 40, onDark = false }: { size?: number; onDark?: boolean }) {
@@ -12,7 +13,7 @@ export function Logo({ to = "/", onDark = false, sub, size = 44 }: { to?: string
   return (
     <Link className={`logo${onDark ? " on-dark" : ""}`} to={to} aria-label="Al-Alamia — العالمية">
       <Mark size={size} onDark={onDark} />
-      <span className="logo-text"><b>Al-Alamia</b>{sub && <small>{sub}</small>}</span>
+      <span className="logo-text"><b>Al-Alamia</b>{sub && <small>{tr(sub)}</small>}</span>
     </Link>
   );
 }

@@ -4,6 +4,7 @@ import type { MarketingPackage } from "../../api/types";
 import { Async, Badge, ErrorBox, Field, Modal, PageHead, useAction, useAsync } from "../../ui/Components";
 import { fmtMoney } from "../../ui/format";
 import { useToast } from "../../ui/toast";
+import { tr } from "../../i18n";
 
 export default function Marketing() {
   const l = useAsync(() => api.get<MarketingPackage[]>("/api/admin/marketing/packages"));
@@ -13,13 +14,13 @@ export default function Marketing() {
   const off = (p: MarketingPackage) => { if (!confirm("Deactivate this package? Existing subscriptions are not affected.")) return; a.run(async () => { await api.del(`/api/admin/marketing/packages/${p.id}`); toast("Package deactivated."); l.reload(); }); };
   return (
     <>
-      <PageHead title="Marketing packages" sub="Packages clients can subscribe to. Prices are locked at purchase." actions={<button className="btn gold" onClick={() => setEdit("new")}>New package</button>} />
+      <PageHead title={tr("Marketing packages")} sub={tr("Packages clients can subscribe to. Prices are locked at purchase.")} actions={<button className="btn gold" onClick={() => setEdit("new")}>{tr("New package")}</button>} />
       <ErrorBox error={a.error} />
       <Async state={l}>{(list) => <div className="grid">{list.map((p) => (
         <div key={p.id} className="card stack"><div className="row between"><h3 style={{ margin: 0 }} className="break">{p.name}</h3><Badge label={p.isActive ? { text: "Active", tone: "ok" } : { text: "Inactive", tone: "" }} /></div>
           <div><strong style={{ fontSize: "1.25rem" }}>{fmtMoney(p.defaultPrice)}</strong> <span className="muted small">/ {p.durationMonths} mo</span></div>
-          <ul style={{ paddingLeft: "1.1rem", margin: 0 }}>{p.items.filter((i) => i.isActive).map((i) => <li key={i.id}>{i.defaultQuantity} × {i.name}</li>)}</ul>
-          <div className="row"><button className="btn ghost sm" onClick={() => setEdit(p)}>Edit</button><button className="btn ghost sm" onClick={() => setItem(p)}>Add item</button>{p.isActive && <button className="btn ghost sm" onClick={() => off(p)}>Deactivate</button>}</div></div>))}</div>}</Async>
+          <ul style={{ paddingInlineStart: "1.1rem", margin: 0 }}>{p.items.filter((i) => i.isActive).map((i) => <li key={i.id}>{i.defaultQuantity} × {i.name}</li>)}</ul>
+          <div className="row"><button className="btn ghost sm" onClick={() => setEdit(p)}>{tr("Edit")}</button><button className="btn ghost sm" onClick={() => setItem(p)}>{tr("Add item")}</button>{p.isActive && <button className="btn ghost sm" onClick={() => off(p)}>{tr("Deactivate")}</button>}</div></div>))}</div>}</Async>
       {edit && <PForm p={edit === "new" ? null : edit} onClose={() => setEdit(null)} onDone={() => { setEdit(null); l.reload(); }} />}
       {item && <IForm p={item} onClose={() => setItem(null)} onDone={() => { setItem(null); l.reload(); }} />}
     </>
@@ -30,20 +31,20 @@ function PForm({ p, onClose, onDone }: { p: MarketingPackage | null; onClose: ()
   const a = useAction(); const toast = useToast();
   const submit = (e: FormEvent) => { e.preventDefault(); a.run(async () => { const body = { name: f.name.trim(), description: f.description.trim() || null, durationMonths: Number(f.durationMonths), defaultPrice: Number(f.defaultPrice) }; if (p) await api.put(`/api/admin/marketing/packages/${p.id}`, { ...body, isActive: f.isActive }); else await api.post("/api/admin/marketing/packages", body); toast("Saved."); onDone(); }); };
   return (
-    <Modal title={p ? "Edit package" : "New package"} onClose={onClose}><form className="stack" onSubmit={submit}>
-      <Field id="pn" label="Name"><input id="pn" className="input" required maxLength={150} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
-      <Field id="pd" label="Description"><textarea id="pd" className="input" maxLength={1000} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
-      <div className="grid" style={{ gridTemplateColumns: "1fr 1fr" }}><Field id="pm" label="Months"><input id="pm" className="input" type="number" min={1} max={60} required value={f.durationMonths} onChange={(e) => setF({ ...f, durationMonths: e.target.value })} /></Field><Field id="pp" label="Price (EGP)"><input id="pp" className="input" type="number" min={0} step="0.01" required value={f.defaultPrice} onChange={(e) => setF({ ...f, defaultPrice: e.target.value })} /></Field></div>
-      {p && <label className="check"><input type="checkbox" checked={f.isActive} onChange={(e) => setF({ ...f, isActive: e.target.checked })} /> Available to clients</label>}
-      <ErrorBox error={a.error} /><button className="btn gold" disabled={a.busy || !f.name.trim() || f.defaultPrice === ""}>Save</button></form></Modal>
+    <Modal title={p ? "Edit package" : tr("New package")} onClose={onClose}><form className="stack" onSubmit={submit}>
+      <Field id="pn" label={tr("Name")}><input id="pn" className="input" required maxLength={150} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
+      <Field id="pd" label={tr("Description")}><textarea id="pd" className="input" maxLength={1000} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
+      <div className="grid" style={{ gridTemplateColumns: "1fr 1fr" }}><Field id="pm" label={tr("Months")}><input id="pm" className="input" type="number" min={1} max={60} required value={f.durationMonths} onChange={(e) => setF({ ...f, durationMonths: e.target.value })} /></Field><Field id="pp" label={tr("Price (EGP)")}><input id="pp" className="input" type="number" min={0} step="0.01" required value={f.defaultPrice} onChange={(e) => setF({ ...f, defaultPrice: e.target.value })} /></Field></div>
+      {p && <label className="check"><input type="checkbox" checked={f.isActive} onChange={(e) => setF({ ...f, isActive: e.target.checked })} /> {tr("Available to clients")}</label>}
+      <ErrorBox error={a.error} /><button className="btn gold" disabled={a.busy || !f.name.trim() || f.defaultPrice === ""}>{tr("Save")}</button></form></Modal>
   );
 }
 function IForm({ p, onClose, onDone }: { p: MarketingPackage; onClose: () => void; onDone: () => void }) {
   const [name, setName] = useState(""); const [qty, setQty] = useState("1"); const a = useAction(); const toast = useToast();
   return (
     <Modal title={`Add item to ${p.name}`} onClose={onClose}><div className="stack">
-      <Field id="in" label="Item"><input id="in" className="input" maxLength={150} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Social posts" /></Field>
-      <Field id="iq" label="Quantity"><input id="iq" className="input" type="number" min={1} value={qty} onChange={(e) => setQty(e.target.value)} /></Field>
-      <ErrorBox error={a.error} /><button className="btn gold" disabled={a.busy || !name.trim() || !(Number(qty) >= 1)} onClick={() => a.run(async () => { await api.post(`/api/admin/marketing/packages/${p.id}/items`, { marketingPackageId: p.id, name: name.trim(), defaultQuantity: Number(qty) }); toast("Item added."); onDone(); })}>Add</button></div></Modal>
+      <Field id="in" label={tr("Item")}><input id="in" className="input" maxLength={150} value={name} onChange={(e) => setName(e.target.value)} placeholder={tr("e.g. Social posts")} /></Field>
+      <Field id="iq" label={tr("Quantity")}><input id="iq" className="input" type="number" min={1} value={qty} onChange={(e) => setQty(e.target.value)} /></Field>
+      <ErrorBox error={a.error} /><button className="btn gold" disabled={a.busy || !name.trim() || !(Number(qty) >= 1)} onClick={() => a.run(async () => { await api.post(`/api/admin/marketing/packages/${p.id}/items`, { marketingPackageId: p.id, name: name.trim(), defaultQuantity: Number(qty) }); toast("Item added."); onDone(); })}>{tr("Add")}</button></div></Modal>
   );
 }

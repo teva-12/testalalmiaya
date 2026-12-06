@@ -3,6 +3,7 @@ import { api } from "../../api/client";
 import type { Meeting, PendingFreelancer, Project, Submission, Ticket } from "../../api/types";
 import { Async, PageHead, Stat, useAsync } from "../../ui/Components";
 import { ICal, IChat, IFolder, IShield, IUsers } from "../../ui/Icons";
+import { tr } from "../../i18n";
 
 export default function Overview() {
   const s = useAsync(async () => {
@@ -17,14 +18,14 @@ export default function Overview() {
   });
   return (
     <>
-      <PageHead title="Overview" sub="What needs your attention right now." />
+      <PageHead title={tr("Overview")} sub={tr("What needs your attention right now.")} />
       <Async state={s}>{(x) => (
         <div className="grid kpis">
-          <Link to="/app/admin/projects" style={{ textDecoration: "none", color: "inherit" }}><Stat label="Projects awaiting review" value={x.projects} icon={<IFolder />} /></Link>
-          <Link to="/app/admin/freelancers" style={{ textDecoration: "none", color: "inherit" }}><Stat label="Freelancers to approve" value={x.freelancers} icon={<IUsers />} /></Link>
-          <Link to="/app/admin/submissions" style={{ textDecoration: "none", color: "inherit" }}><Stat label="Deliveries to review" value={x.reviews} icon={<IShield />} /></Link>
-          <Link to="/app/admin/meetings" style={{ textDecoration: "none", color: "inherit" }}><Stat label="Meeting requests" value={x.meetings} icon={<ICal />} /></Link>
-          <Link to="/app/support" style={{ textDecoration: "none", color: "inherit" }}><Stat label="Open support tickets" value={x.tickets} icon={<IChat />} /></Link>
+          <Link to="/app/admin/projects" style={{ textDecoration: "none", color: "inherit" }}><Stat label={tr("Projects awaiting review")} value={x.projects} icon={<IFolder />} /></Link>
+          <Link to="/app/admin/freelancers" style={{ textDecoration: "none", color: "inherit" }}><Stat label={tr("Freelancers to approve")} value={x.freelancers} icon={<IUsers />} /></Link>
+          <Link to="/app/admin/submissions" style={{ textDecoration: "none", color: "inherit" }}><Stat label={tr("Deliveries to review")} value={x.reviews} icon={<IShield />} /></Link>
+          <Link to="/app/admin/meetings" style={{ textDecoration: "none", color: "inherit" }}><Stat label={tr("Meeting requests")} value={x.meetings} icon={<ICal />} /></Link>
+          <Link to="/app/support" style={{ textDecoration: "none", color: "inherit" }}><Stat label={tr("Open support tickets")} value={x.tickets} icon={<IChat />} /></Link>
         </div>)}</Async>
     </>
   );
