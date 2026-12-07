@@ -21,7 +21,7 @@ public class AuditLogService : IAuditLogService
         _logger = logger;
     }
 
-    public async Task RecordAsync(AuditEntry entry)
+    public async System.Threading.Tasks.Task RecordAsync(AuditEntry entry)
     {
         try
         {
