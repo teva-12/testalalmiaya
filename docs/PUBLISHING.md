@@ -80,3 +80,9 @@ Add these sections to `appsettings.Production.json` on the host. Nothing here go
 4. GitHub → Settings → Secrets and variables → Actions → **Variables** → add `GOOGLE_CLIENT_ID` with the same value, then run the `web-deploy` workflow again so the button is built in.
 
 Without these the button is simply not shown and password sign-in keeps working. Accounts are matched by verified e-mail; a first-time Google user picks Client or Freelancer.
+
+## Audit log
+
+Every successful change made by a signed-in person (create, edit, status change, delete) is recorded with who, what, when and from which address, and shown to the admin under **Activity**. Request bodies are never stored. Entries older than 180 days are removed automatically.
+
+Publishing order: apply the `AddAuditLogs` migration to the database first, then publish the API. Without the table, changes still succeed (writing the log is best effort) but nothing is recorded.

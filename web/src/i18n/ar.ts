@@ -63,6 +63,8 @@ const base: Record<string, string> = {
 };
 
 export const arMore: Record<string, string> = {
+  "Activity": "سجل النشاط", "A read-only record of every change made on the platform. Entries are kept for 180 days.": "سجل للقراءة فقط بكل تغيير تم على المنصة. يُحتفظ بالسجلات لمدة 180 يومًا.",
+  "All changes": "كل التغييرات", "Edited": "تعديل", "Status changes": "تغييرات الحالة", "Deleted": "حذف", "No activity yet.": "لا يوجد نشاط بعد.", "Who": "من", "Action": "الإجراء", "Request": "الطلب",
   "Submit project": "إرسال الطلب",
   "Opened {date}": "فُتحت في {date}", "Task #{id} · due {date}": "المهمة #{id} · الموعد {date}", "Due {date}": "الموعد {date}", "Created {date}": "أُنشئ في {date}",
   "Signing in…": "جارٍ تسجيل الدخول…", "Sending…": "جارٍ الإرسال…", "Saving…": "جارٍ الحفظ…", "Creating…": "جارٍ الإنشاء…",
