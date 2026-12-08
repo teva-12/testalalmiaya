@@ -6,8 +6,58 @@ import { Async, ErrorBox, Field, PageHead, useAction, useAsync } from "../../ui/
 import { useToast } from "../../ui/toast";
 import { tr } from "../../i18n";
 import { PriceCard } from "../public/Solutions";
+import { categoryTitle, CategoryTiles } from "../../ui/Catalog";
+import { Link } from "react-router-dom";
+import { fmtMoney } from "../../ui/format";
+import { HelpBox } from "../../ui/Contact";
+
+/** First step for a client who has not picked anything yet: choose a group, then a ready solution or describe something custom. */
+function Chooser() {
+  const list = useAsync(() => api.get<Solution[]>("/api/solutions"));
+  const [cat, setCat] = useState<string | null>(null);
+  return (
+    <>
+      <PageHead title={tr("What do you need?")} sub={tr("Pick a group, then choose a ready solution. If nothing fits, describe it in your own words.")} />
+      <div className="stack lg">
+        <Async state={list}>{(items) => {
+          const counts: Record<string, number> = {};
+          for (const s of items) counts[s.category] = (counts[s.category] ?? 0) + 1;
+          const shown = cat ? items.filter((s) => s.category === cat) : [];
+          return (
+            <>
+              <CategoryTiles active={cat} onPick={(k) => setCat(cat === k ? null : k)} counts={counts} />
+              {cat && (shown.length === 0
+                ? <div className="card muted">{tr("Nothing here yet")}</div>
+                : <div className="grid two">{shown.map((s) => (
+                  <div key={s.id} className="card stack">
+                    <div><span className="badge">{categoryTitle(s.category)}</span><h3 style={{ margin: ".5rem 0 0" }} className="break">{s.name}</h3></div>
+                    <p className="muted break">{s.tagline}</p>
+                    {s.price > 0 && <div className="price-line"><strong>{fmtMoney(s.price)}</strong>{s.monthlyFee > 0 && <span className="small muted">+ {fmtMoney(s.monthlyFee)} / {tr("month")}</span>}</div>}
+                    <div className="row">
+                      <Link className="btn gold" to={`/app/client/new?solution=${encodeURIComponent(s.slug)}`}>{tr("Order it as it is")}</Link>
+                      <Link className="btn ghost" to={`/app/client/new?solution=${encodeURIComponent(s.slug)}&customize=1`}>{tr("I want changes. Book a meeting")}</Link>
+                    </div>
+                    <Link className="small" to={`/solutions/${s.slug}`} target="_blank">{tr("See details")} ↗</Link>
+                  </div>))}</div>)}
+            </>);
+        }}</Async>
+        <div className="card stack">
+          <h3 style={{ margin: 0 }}>{tr("Need something different?")}</h3>
+          <p className="muted" style={{ margin: 0 }}>{tr("Describe it in your own words. We reply with a price and a plan.")}</p>
+          <Link className="btn ghost" style={{ justifySelf: "start" }} to="/app/client/new?custom=1">{tr("Describe what you need")}</Link>
+        </div>
+        <HelpBox message="Hello Al-Alamia, I need help choosing what fits my business." />
+      </div>
+    </>
+  );
+}
 
 export default function NewProject() {
+  const [sp] = useSearchParams();
+  return sp.get("solution") || sp.get("custom") ? <NewProjectForm /> : <Chooser />;
+}
+
+function NewProjectForm() {
   const services = useAsync(() => api.get<Service[]>("/api/services"));
   const [title, setTitle] = useState(""); const [description, setDescription] = useState("");
   const [picked, setPicked] = useState<Record<number, string>>({});
@@ -19,9 +69,9 @@ export default function NewProject() {
   // Projects belong to a business profile; a client without one sets it up first and then comes back here.
   useEffect(() => {
     api.get<ClientProfile>("/api/client-profile/profile").catch((e) => {
-      if (e instanceof ApiError && e.status === 404) nav(solutionSlug ? `/app/client?solution=${encodeURIComponent(solutionSlug)}` : "/app/client", { replace: true });
+      if (e instanceof ApiError && e.status === 404) nav(solutionSlug ? `/app/client?solution=${encodeURIComponent(solutionSlug)}${sp.get("customize") === "1" ? "&customize=1" : ""}` : "/app/client", { replace: true });
     });
-  }, [nav, solutionSlug]);
+  }, [nav, solutionSlug, sp]);
   // Arriving from a solution page: pre-select its service and start the title and description from it.
   useEffect(() => {
     if (!solutionSlug || !/^[a-z0-9-]{1,60}$/.test(solutionSlug)) return;

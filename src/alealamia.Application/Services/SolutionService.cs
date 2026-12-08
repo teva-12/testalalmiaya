@@ -1,6 +1,7 @@
 using alealamia.Application.DTOs.Solutions;
 using alealamia.Application.Interfaces.Repositories;
 using alealamia.Application.Interfaces.Services;
+using alealamia.Domain.Constants;
 using alealamia.Domain.Entities;
 using Task = System.Threading.Tasks.Task;
 
@@ -43,7 +44,7 @@ namespace alealamia.Application.Services
 
         public async Task<SolutionDto> CreateAsync(SaveSolutionDto dto)
         {
-            var slug = Normalize(dto, out var features, out var demoUrl);
+            var slug = Normalize(dto, out var features, out var demoUrl, out var category);
             await EnsureSlugIsFreeAsync(slug, exceptId: null);
             await EnsureServiceExistsAsync(dto.ServiceId);
 
@@ -57,6 +58,8 @@ namespace alealamia.Application.Services
                 DemoUrl = demoUrl,
                 Price = dto.Price,
                 CustomizationPrice = dto.CustomizationPrice,
+                MonthlyFee = dto.MonthlyFee,
+                Category = category,
                 ServiceId = dto.ServiceId,
                 SortOrder = dto.SortOrder,
                 IsActive = dto.IsActive,
@@ -74,7 +77,7 @@ namespace alealamia.Application.Services
             var solution = await Solutions.GetByIdAsync(id)
                 ?? throw new KeyNotFoundException($"Solution {id} was not found.");
 
-            var slug = Normalize(dto, out var features, out var demoUrl);
+            var slug = Normalize(dto, out var features, out var demoUrl, out var category);
             await EnsureSlugIsFreeAsync(slug, exceptId: id);
             await EnsureServiceExistsAsync(dto.ServiceId);
 
@@ -86,6 +89,8 @@ namespace alealamia.Application.Services
             solution.DemoUrl = demoUrl;
             solution.Price = dto.Price;
             solution.CustomizationPrice = dto.CustomizationPrice;
+            solution.MonthlyFee = dto.MonthlyFee;
+            solution.Category = category;
             solution.ServiceId = dto.ServiceId;
             solution.SortOrder = dto.SortOrder;
             solution.IsActive = dto.IsActive;
@@ -109,7 +114,7 @@ namespace alealamia.Application.Services
             await _unitOfWork.CompleteAsync();
         }
 
-        private static string Normalize(SaveSolutionDto dto, out List<string> features, out string? demoUrl)
+        private static string Normalize(SaveSolutionDto dto, out List<string> features, out string? demoUrl, out string category)
         {
             if (string.IsNullOrWhiteSpace(dto.Name))
                 throw new ArgumentException("The solution name is required.");
@@ -130,8 +135,12 @@ namespace alealamia.Application.Services
             if (features.Any(f => f.Length > 200 || f.Contains('\n')))
                 throw new ArgumentException("Each feature must be a single line of at most 200 characters.");
 
-            if (dto.Price < 0 || dto.CustomizationPrice < 0)
+            if (dto.Price < 0 || dto.CustomizationPrice < 0 || dto.MonthlyFee < 0)
                 throw new ArgumentException("Prices cannot be negative.");
+
+            category = (dto.Category ?? string.Empty).Trim().ToLowerInvariant();
+            if (!SolutionCategories.IsValid(category))
+                throw new ArgumentException($"Category must be one of: {string.Join(", ", SolutionCategories.All)}.");
 
             demoUrl = string.IsNullOrWhiteSpace(dto.DemoUrl) ? null : dto.DemoUrl.Trim();
             if (demoUrl is not null &&
@@ -173,6 +182,8 @@ namespace alealamia.Application.Services
             DemoUrl = s.DemoUrl,
             Price = s.Price,
             CustomizationPrice = s.CustomizationPrice,
+            MonthlyFee = s.MonthlyFee,
+            Category = s.Category,
             ServiceId = s.ServiceId,
             SortOrder = s.SortOrder,
             IsActive = s.IsActive,

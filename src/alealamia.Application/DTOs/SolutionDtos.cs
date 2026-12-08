@@ -13,6 +13,8 @@ namespace alealamia.Application.DTOs.Solutions
         public string? DemoUrl { get; set; }
         public decimal Price { get; set; }
         public decimal? CustomizationPrice { get; set; }
+        public decimal MonthlyFee { get; set; }
+        public string Category { get; set; } = "other";
         public int? ServiceId { get; set; }
         public int SortOrder { get; set; }
         public bool IsActive { get; set; }
@@ -45,6 +47,12 @@ namespace alealamia.Application.DTOs.Solutions
 
         [Range(typeof(decimal), "0", "1000000000")]
         public decimal? CustomizationPrice { get; set; }
+
+        [Range(typeof(decimal), "0", "1000000000")]
+        public decimal MonthlyFee { get; set; }
+
+        [StringLength(20)]
+        public string Category { get; set; } = "other";
 
         public int? ServiceId { get; set; }
 

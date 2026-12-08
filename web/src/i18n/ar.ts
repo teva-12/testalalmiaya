@@ -157,6 +157,22 @@ export const arMore: Record<string, string> = {
   "Add “{name}”": "إضافة «{name}»", "Choose package": "اختر الباقة", "month": "شهر", "months": "أشهر", "Select a project": "اختر مشروعاً",
   "Package added to your project.": "تمت إضافة الباقة إلى مشروعك.", "Confirm purchase": "تأكيد الشراء", "The price is locked at purchase. The subscription starts today.": "السعر يتثبت عند الشراء، والاشتراك يبدأ اليوم.",
   "Create a project first, then attach a package to it.": "أنشئ مشروعاً أولاً ثم أضف الباقة إليه.",
+  "Choose what fits your business. Open any solution to see it, order it as it is, or ask us for changes.": "اختر اللي يناسب نشاطك. افتح أي حل وشوفه، اطلبه زي ما هو، أو اطلب تعديلات.",
+  "Pick a group, then choose a ready solution. If nothing fits, describe it in your own words.": "اختر القسم ثم اختر حلاً جاهزاً. ولو مفيش حاجة تناسبك، اوصف اللي عايزه بكلامك.",
+  "A ready shop for clothes, shoes, medicine or anything you sell.": "متجر جاهز للملابس أو الأحذية أو الأدوية أو أي منتج بتبيعه.",
+  "Restaurants and cafés": "المطاعم والكافيهات", "Brand identity, digital menu, cashier, kitchen, full management and online ordering.": "هوية وبراند، منيو إلكتروني، كاشير، مطبخ، إدارة كاملة وطلبات أونلاين.",
+  "Business website": "موقع للشركة أو النشاط", "A professional website for your company, clinic or service.": "موقع احترافي لشركتك أو عيادتك أو خدمتك.",
+  "Mobile app": "تطبيق موبايل", "Your own app on Android and iPhone.": "تطبيقك الخاص على أندرويد وآيفون.",
+  "Something else": "حاجة تانية", "Systems for attendance, management or anything specific to you.": "أنظمة حضور وإدارة أو أي حاجة مخصوصة ليك.",
+  "Hosting and domain": "استضافة ودومين", "Technical support and fixing faults": "دعم فني وإصلاح الأعطال", "Small edits every month": "تعديلات صغيرة كل شهر",
+  "Monthly maintenance": "الصيانة الشهرية", "See details": "شوف التفاصيل", "Nothing here yet": "مفيش حاجة هنا لسه", "Tell us what you need and we will build it for you.": "قولنا إنت عايز إيه ونعمله لك.",
+  "Need something different?": "عايز حاجة مختلفة؟", "Describe it in your own words. We reply with a price and a plan.": "اوصفها بكلامك وهنرد عليك بسعر وخطة.", "Describe what you need": "اوصف اللي إنت عايزه",
+  "Not sure? Ask us.": "مش متأكد؟ اسألنا.", "We reply on WhatsApp, usually within a few hours.": "بنرد على واتساب غالباً في خلال ساعات.", "Chat on WhatsApp": "كلمنا على واتساب", "Email us": "ابعتلنا إيميل",
+  "How to pay": "طريقة الدفع", "Vodafone Cash": "فودافون كاش", "The team tells you the amount and how it is split for this project.": "الفريق بيحدد لك المبلغ وطريقة تقسيمه لمشروعك.",
+  "Transfer with Instapay or Vodafone Cash.": "حوّل بإنستاباي أو فودافون كاش.", "Send the receipt on WhatsApp with your project number #{id}.": "ابعت الإيصال على واتساب مع رقم مشروعك #{id}.",
+  "Send the receipt on WhatsApp": "ابعت الإيصال على واتساب", "Send the receipt by email": "ابعت الإيصال بالإيميل",
+  "Meetings run on Google Meet or Zoom. We send you the link once the time is confirmed.": "الاجتماعات بتتم على Google Meet أو Zoom. هنبعتلك اللينك بعد تأكيد الموعد.",
+  "Monthly maintenance (EGP)": "الصيانة الشهرية (جنيه)", "Hosting, support and small edits. 0 means none.": "استضافة ودعم وتعديلات صغيرة. صفر يعني مفيش.", "Catalogue group": "قسم الكتالوج",
 };
 
 export const ar: Record<string, string> = { ...base, ...arMore };

@@ -30,6 +30,8 @@ public class SolutionsEndToEndTests
         Assert.Equal(serviceId, solution.ServiceId);
         Assert.Equal(12000m, solution.Price);
         Assert.Equal(3500m, solution.CustomizationPrice);
+        Assert.Equal(800m, solution.MonthlyFee);
+        Assert.Equal("restaurant", solution.Category);
 
         using var visitor = _api.CreateAnonymousClient();
         var bySlug = await (await visitor.GetAsync($"api/solutions/{slug}")).ExpectAsync(HttpStatusCode.OK);
@@ -70,6 +72,7 @@ public class SolutionsEndToEndTests
         await (await _api.Admin.PostJsonAsync("api/admin/solutions", Body(NewSlug(), demoUrl: "javascript:alert(1)"))).ExpectAsync(HttpStatusCode.BadRequest);
         await (await _api.Admin.PostJsonAsync("api/admin/solutions", Body(NewSlug(), name: " "))).ExpectAsync(HttpStatusCode.BadRequest);
         await (await _api.Admin.PostJsonAsync("api/admin/solutions", new { slug = NewSlug(), name = "x", tagline = "x", description = "x", price = -1 })).ExpectAsync(HttpStatusCode.BadRequest);
+        await (await _api.Admin.PostJsonAsync("api/admin/solutions", new { slug = NewSlug(), name = "x", tagline = "x", description = "x", category = "spaceships" })).ExpectAsync(HttpStatusCode.BadRequest);
         await (await _api.Admin.PutJsonAsync("api/admin/solutions/999999", Body(NewSlug()))).ExpectAsync(HttpStatusCode.NotFound);
     }
 
@@ -114,6 +117,8 @@ public class SolutionsEndToEndTests
         demoUrl,
         price = 12000m,
         customizationPrice = 3500m,
+        monthlyFee = 800m,
+        category = "restaurant",
         serviceId,
         sortOrder = 5,
         isActive = true

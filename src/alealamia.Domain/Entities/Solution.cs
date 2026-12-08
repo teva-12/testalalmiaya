@@ -25,6 +25,12 @@ public class Solution
     /// <summary>Extra price when the client asks for changes to the ready-made solution. Null means "agreed after a meeting".</summary>
     public decimal? CustomizationPrice { get; set; }
 
+    /// <summary>Monthly maintenance subscription (hosting, support, small edits) charged after delivery. Zero means none.</summary>
+    public decimal MonthlyFee { get; set; }
+
+    /// <summary>One of SolutionCategories: which group of the catalogue the solution belongs to.</summary>
+    public string Category { get; set; } = "other";
+
     /// <summary>The service a client orders when they request this solution.</summary>
     public int? ServiceId { get; set; }
 

@@ -268,3 +268,19 @@ html[lang="ar"] .nav .group, html[lang="ar"] .pillbadge { letter-spacing: 0; tex
 .shot-fallback span { font-size: .85rem; color: var(--text-2); direction: ltr; }
 .price-row strong { white-space: nowrap; }
 @media (max-width: 760px) { .sol-info { order: -1; } }
+
+/* ---- Catalogue, contact, payment */
+.footer { flex-direction: column; }
+.footer-main { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; }
+.social-link:hover { filter: brightness(1.1); text-decoration: none; }
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: .75rem; }
+.cat-tile { display: flex; align-items: flex-start; gap: .75rem; padding: 1rem; text-align: start; min-height: 88px; border: 1.5px solid var(--border); border-radius: var(--radius); background: var(--surface); cursor: pointer; position: relative; }
+.cat-tile:hover { background: var(--surface-2); }
+.cat-tile.on { border-color: var(--navy); background: var(--sky-soft); }
+.cat-ico { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--navy); color: #fff; }
+.cat-txt { display: grid; gap: .15rem; min-width: 0; }
+.cat-tile .badge { position: absolute; inset-block-start: .6rem; inset-inline-end: .6rem; }
+.help-box { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: .9rem 1rem; border: 1px dashed var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.pay-methods { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pay-chip { padding: .35rem .75rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-weight: 600; font-size: .85rem; }
+.includes { margin: 0; padding-inline-start: 1.1rem; display: grid; gap: .2rem; }

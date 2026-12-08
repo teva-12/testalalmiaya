@@ -33,7 +33,7 @@ export default function Projects() {
   if (!profile.error && profile.data === null) return <><PageHead title={tr("Welcome to Al-Alamia")} sub={tr("One quick step before your first project.")} /><ProfileSetup onDone={profile.reload} /></>;
 
   // A new client who came from a solution page continues to the request form once the business profile exists.
-  if (pending && /^[a-z0-9-]{1,60}$/.test(pending) && profile.data) return <Navigate to={`/app/client/new?solution=${pending}`} replace />;
+  if (pending && /^[a-z0-9-]{1,60}$/.test(pending) && profile.data) return <Navigate to={`/app/client/new?solution=${pending}${sp.get("customize") === "1" ? "&customize=1" : ""}`} replace />;
 
   return (
     <>
