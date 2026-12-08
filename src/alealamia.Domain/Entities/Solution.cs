@@ -19,6 +19,12 @@ public class Solution
 
     public string? DemoUrl { get; set; }
 
+    /// <summary>Price of the solution as it is shown, ready to use.</summary>
+    public decimal Price { get; set; }
+
+    /// <summary>Extra price when the client asks for changes to the ready-made solution. Null means "agreed after a meeting".</summary>
+    public decimal? CustomizationPrice { get; set; }
+
     /// <summary>The service a client orders when they request this solution.</summary>
     public int? ServiceId { get; set; }
 

@@ -47,6 +47,7 @@ namespace alealamia.Application.Services
                 Description = dto.Description?.Trim(),
                 DurationMonths = dto.DurationMonths,
                 DefaultPrice = dto.DefaultPrice,
+                PricePerPlatform = dto.PricePerPlatform,
                 IsActive = true,
                 CreatedAt = DateTime.UtcNow
             };
@@ -67,6 +68,7 @@ namespace alealamia.Application.Services
             package.Description = dto.Description?.Trim();
             package.DurationMonths = dto.DurationMonths;
             package.DefaultPrice = dto.DefaultPrice;
+            package.PricePerPlatform = dto.PricePerPlatform;
             package.IsActive = dto.IsActive;
             package.UpdatedAt = DateTime.UtcNow;
 
@@ -171,6 +173,7 @@ namespace alealamia.Application.Services
             Description = p.Description,
             DurationMonths = p.DurationMonths,
             DefaultPrice = p.DefaultPrice,
+            PricePerPlatform = p.PricePerPlatform,
             IsActive = p.IsActive,
             CreatedAt = p.CreatedAt,
             UpdatedAt = p.UpdatedAt,

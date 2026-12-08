@@ -11,6 +11,7 @@ public class ProjectMarketingPackageConfiguration : IEntityTypeConfiguration<Pro
         b.ToTable("ProjectMarketingPackages");
         b.HasKey(x => x.Id);
         b.Property(x => x.PriceAtPurchase).IsRequired().HasPrecision(18, 2);
+        b.Property(x => x.Platforms).IsRequired().HasMaxLength(200);
         b.Property(x => x.StartDate).IsRequired().HasColumnType("datetime2");
         b.Property(x => x.EndDate).IsRequired().HasColumnType("datetime2");
         b.Property(x => x.Status).IsRequired().HasConversion<int>();

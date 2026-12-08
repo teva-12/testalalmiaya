@@ -126,7 +126,8 @@ public class ProjectMarketingController : ControllerBase
         var created = await _subscriptions.PurchaseAsync(new PurchaseMarketingPackageDto
         {
             ProjectId = projectId,
-            MarketingPackageId = request.MarketingPackageId
+            MarketingPackageId = request.MarketingPackageId,
+            Platforms = request.Platforms
         });
         await _adminNotifier.NotifyAdminsAsync("New marketing subscription",
             $"A client subscribed project #{projectId} to \"{created.PackageName}\".", NotificationType.ProjectUpdate);

@@ -1,3 +1,4 @@
+import { ExamplesGallery } from "../../ui/Examples";
 import { SiteFooter } from "../../ui/SiteFooter";
 import { Link } from "react-router-dom";
 import { Gate, Logo } from "../../ui/Logo";
@@ -35,6 +36,8 @@ export default function Landing() {
           <p className="muted" style={{ maxWidth: "70ch" }}>{tr("To look professional online, an owner needs someone to answer orders, someone to post, someone to shoot reels and someone to run ads. That is a payroll, plus the job of managing all of it. Al-Alamia replaces that with one request and one price.")}</p></div>
         <div className="steps">{STEPS.map(([t, d]) => <div key={t} className="step card"><h3>{tr(t)}</h3><p className="muted small">{tr(d)}</p></div>)}</div>
       </section>
+
+      <section className="section"><ExamplesGallery /></section>
 
       <section className="section">
         <div className="grid two">

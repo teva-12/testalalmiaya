@@ -10,6 +10,7 @@ namespace alealamia.Application.DTOs.MarketingPackages
         public string? Description { get; set; }
         public int DurationMonths { get; set; }
         public decimal DefaultPrice { get; set; }
+        public decimal PricePerPlatform { get; set; }
         public bool IsActive { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
@@ -26,6 +27,8 @@ namespace alealamia.Application.DTOs.MarketingPackages
         public int DurationMonths { get; set; }
         [Range(typeof(decimal), "0", "1000000000")]
         public decimal DefaultPrice { get; set; }
+        [Range(typeof(decimal), "0", "1000000000")]
+        public decimal PricePerPlatform { get; set; }
     }
 
     public class UpdateMarketingPackageDto
@@ -38,6 +41,8 @@ namespace alealamia.Application.DTOs.MarketingPackages
         public int DurationMonths { get; set; }
         [Range(typeof(decimal), "0", "1000000000")]
         public decimal DefaultPrice { get; set; }
+        [Range(typeof(decimal), "0", "1000000000")]
+        public decimal PricePerPlatform { get; set; }
         public bool IsActive { get; set; }
     }
 
@@ -80,6 +85,7 @@ namespace alealamia.Application.DTOs.MarketingPackages
         public int MarketingPackageId { get; set; }
         public string PackageName { get; set; } = string.Empty;
         public decimal PriceAtPurchase { get; set; }
+        public List<string> Platforms { get; set; } = new();
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
         public MarketingSubscriptionStatus Status { get; set; }
@@ -92,6 +98,7 @@ namespace alealamia.Application.DTOs.MarketingPackages
         public int ProjectId { get; set; }
         public int MarketingPackageId { get; set; }
         public DateTime StartDate { get; set; }
+        public List<string>? Platforms { get; set; }
     }
 
     public class ProjectMarketingPackageItemDto
@@ -109,5 +116,9 @@ namespace alealamia.Application.DTOs.MarketingPackages
     {
         [Range(1, int.MaxValue)]
         public int MarketingPackageId { get; set; }
+
+        /// <summary>Platform keys the client wants (see SocialPlatforms). Required for packages priced per platform.</summary>
+        [MaxLength(12)]
+        public List<string>? Platforms { get; set; }
     }
 }

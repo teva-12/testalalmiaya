@@ -143,6 +143,20 @@ export const arMore: Record<string, string> = {
   "Notifications": "الإشعارات", "Mark all read": "تحديد الكل كمقروء", "No notifications yet.": "لا توجد إشعارات بعد.",
   "Earnings": "الأرباح", "Net balance": "الرصيد الصافي", "Total earnings": "إجمالي الأرباح", "Deductions": "الخصومات",
   "Open offers": "عروض مفتوحة", "Open tasks": "مهام مفتوحة", "Pending projects": "مشاريع معلّقة", "Awaiting your review": "بانتظار مراجعتك",
+  "Order it as it is": "اطلبه كما هو", "I want changes. Book a meeting": "عايز تعديلات؟ احجز اجتماعاً",
+  "Ready to use": "جاهز للاستخدام", "ready to use": "جاهز للاستخدام", "Changes to fit your business": "تعديلات تناسب نشاطك", "With changes": "الإجمالي مع التعديل",
+  "If it already suits you, order it as it is. If you want changes, book a meeting and we agree the details together.": "لو مناسب لك اطلبه كما هو. ولو عايز تعديلات احجز اجتماعاً ونتفق على التفاصيل معاً.",
+  "I want changes to this solution": "عايز تعديلات على هذا الحل", "After you submit, you pick a time for a meeting with us.": "بعد الإرسال تختار موعد الاجتماع معنا.",
+  "See our work live": "شاهد أعمالنا مباشرة", "Real websites we built. Open one and try it. If it is what you need, order it as it is. If you want changes, ask us for a meeting.": "مواقع حقيقية نفذناها. افتح أي موقع وجربه. لو يناسبك اطلبه كما هو، ولو عايز تعديلات اطلب اجتماعاً معنا.",
+  "Open live site": "افتح الموقع", "Opens in a new tab": "يفتح في تبويب جديد", "Online store": "متجر إلكتروني", "E-commerce for students": "متجر لطلاب الطب والأسنان",
+  "A complete online store: products, cart and orders.": "متجر إلكتروني متكامل: منتجات وسلة وطلبات.", "A shop for dental students with a searchable catalogue.": "متجر لطلاب الأسنان بكتالوج قابل للبحث.",
+  "Social platforms": "منصات التواصل", "Tap the platforms you want us to manage.": "اضغط على المنصات التي تريدنا أن ندير حساباتك عليها.", "Pick any platforms:": "اختر المنصات:",
+  "per platform": "لكل منصة", "mo": "شهر", "Confirm": "تأكيد", "Price as it is (EGP)": "السعر كما هو (جنيه)", "Extra for changes (EGP)": "إضافة التعديلات (جنيه)",
+  "Leave empty to agree it in a meeting.": "اتركه فارغاً لنتفق عليه في اجتماع.", "Price per social platform (EGP)": "سعر كل منصة تواصل (جنيه)",
+  "Above 0, clients pick platforms (Facebook, Instagram...) and pay this for each one. Leave 0 for a flat price.": "لو أكبر من صفر يختار العميل المنصات ويدفع هذا السعر لكل منصة. اتركه صفراً لسعر ثابت.",
+  "Add “{name}”": "إضافة «{name}»", "Choose package": "اختر الباقة", "month": "شهر", "months": "أشهر", "Select a project": "اختر مشروعاً",
+  "Package added to your project.": "تمت إضافة الباقة إلى مشروعك.", "Confirm purchase": "تأكيد الشراء", "The price is locked at purchase. The subscription starts today.": "السعر يتثبت عند الشراء، والاشتراك يبدأ اليوم.",
+  "Create a project first, then attach a package to it.": "أنشئ مشروعاً أولاً ثم أضف الباقة إليه.",
 };
 
 export const ar: Record<string, string> = { ...base, ...arMore };
