@@ -29,7 +29,7 @@ export default function Solutions() {
 function Form({ s, services, onClose, onDone }: { s: Solution | null; services: Service[]; onClose: () => void; onDone: () => void }) {
   const [f, setF] = useState({
     slug: s?.slug ?? "", name: s?.name ?? "", tagline: s?.tagline ?? "", description: s?.description ?? "",
-    features: (s?.features ?? []).join("\n"), demoUrl: s?.demoUrl ?? "", serviceId: s?.serviceId ? String(s.serviceId) : "",
+    features: (s?.features ?? []).join("\n"), demoUrl: s?.demoUrl ?? "", price: String(s?.price ?? 0), customizationPrice: s?.customizationPrice == null ? "" : String(s.customizationPrice), serviceId: s?.serviceId ? String(s.serviceId) : "",
     sortOrder: String(s?.sortOrder ?? 0), isActive: s?.isActive ?? true,
   });
   const a = useAction(); const toast = useToast();
@@ -37,7 +37,7 @@ function Form({ s, services, onClose, onDone }: { s: Solution | null; services: 
   const body = () => ({
     slug: f.slug.trim(), name: f.name.trim(), tagline: f.tagline.trim(), description: f.description.trim(),
     features: f.features.split("\n").map((x) => x.trim()).filter(Boolean),
-    demoUrl: f.demoUrl.trim() || null, serviceId: f.serviceId ? Number(f.serviceId) : null,
+    demoUrl: f.demoUrl.trim() || null, price: Number(f.price) || 0, customizationPrice: f.customizationPrice === "" ? null : Number(f.customizationPrice), serviceId: f.serviceId ? Number(f.serviceId) : null,
     sortOrder: Number(f.sortOrder) || 0, isActive: f.isActive,
   });
   const submit = (e: FormEvent) => { e.preventDefault(); a.run(async () => { if (s) await api.put(`/api/admin/solutions/${s.id}`, body()); else await api.post("/api/admin/solutions", body()); toast("Saved."); onDone(); }); };
@@ -50,6 +50,10 @@ function Form({ s, services, onClose, onDone }: { s: Solution | null; services: 
       <Field id="so-desc" label={tr("Description")}><textarea id="so-desc" className="input" required maxLength={4000} value={f.description} onChange={set("description")} /></Field>
       <Field id="so-feat" label={tr("Features")} hint={tr("One per line, up to 20.")}><textarea id="so-feat" className="input" maxLength={4000} value={f.features} onChange={set("features")} /></Field>
       <Field id="so-svc" label={tr("Service a client orders")} hint={tr("Requesting the solution creates a project for this service.")}><select id="so-svc" className="input" value={f.serviceId} onChange={set("serviceId")}><option value="">{tr("None")}</option>{services.filter((x) => x.isActive).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>
+      <div className="grid" style={{ gridTemplateColumns: "1fr 1fr" }}>
+        <Field id="so-price" label={tr("Price as it is (EGP)")}><input id="so-price" className="input" type="number" min={0} step="0.01" value={f.price} onChange={set("price")} /></Field>
+        <Field id="so-cprice" label={tr("Extra for changes (EGP)")} hint={tr("Leave empty to agree it in a meeting.")}><input id="so-cprice" className="input" type="number" min={0} step="0.01" value={f.customizationPrice} onChange={set("customizationPrice")} /></Field>
+      </div>
       <Field id="so-demo" label={tr("External demo link (optional)")}><input id="so-demo" className="input" type="url" maxLength={500} value={f.demoUrl} onChange={set("demoUrl")} /></Field>
       <Field id="so-ord" label={tr("Display order")}><input id="so-ord" className="input" type="number" min={0} max={10000} value={f.sortOrder} onChange={set("sortOrder")} /></Field>
       <label className="check"><input type="checkbox" checked={f.isActive} onChange={(e) => setF({ ...f, isActive: e.target.checked })} /> {tr("Visible to visitors")}</label>

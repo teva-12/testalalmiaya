@@ -11,6 +11,8 @@ namespace alealamia.Application.DTOs.Solutions
         public string Description { get; set; } = string.Empty;
         public List<string> Features { get; set; } = new();
         public string? DemoUrl { get; set; }
+        public decimal Price { get; set; }
+        public decimal? CustomizationPrice { get; set; }
         public int? ServiceId { get; set; }
         public int SortOrder { get; set; }
         public bool IsActive { get; set; }
@@ -37,6 +39,12 @@ namespace alealamia.Application.DTOs.Solutions
 
         [StringLength(500)]
         public string? DemoUrl { get; set; }
+
+        [Range(typeof(decimal), "0", "1000000000")]
+        public decimal Price { get; set; }
+
+        [Range(typeof(decimal), "0", "1000000000")]
+        public decimal? CustomizationPrice { get; set; }
 
         public int? ServiceId { get; set; }
 

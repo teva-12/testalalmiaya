@@ -23,13 +23,13 @@ export interface ProjectStatusHistory { id: number; oldStatus: number | null; ne
 export interface ProjectDetails extends Project { services: ProjectService[]; statusHistory: ProjectStatusHistory[] }
 export interface Service { id: number; name: string; description: string; isActive: boolean }
 
-export interface Solution { id: number; slug: string; name: string; tagline: string; description: string; features: string[]; demoUrl: string | null; serviceId: number | null; sortOrder: number; isActive: boolean }
+export interface Solution { id: number; slug: string; name: string; tagline: string; description: string; features: string[]; demoUrl: string | null; price: number; customizationPrice: number | null; serviceId: number | null; sortOrder: number; isActive: boolean }
 
 export interface Meeting { id: number; projectId: number; clientProfileId: number; proposedAt: string; status: number; adminNotes: string | null; reviewedAt: string | null; createdAt: string }
 
 export interface MarketingItem { id: number; marketingPackageId: number; name: string; description: string | null; defaultQuantity: number; isActive: boolean }
-export interface MarketingPackage { id: number; name: string; description: string | null; durationMonths: number; defaultPrice: number; isActive: boolean; items: MarketingItem[] }
-export interface Subscription { id: number; projectId: number; marketingPackageId: number; packageName: string; priceAtPurchase: number; startDate: string; endDate: string; status: number; items: { id: number; nameSnapshot: string; quantity: number }[] }
+export interface MarketingPackage { id: number; name: string; description: string | null; durationMonths: number; defaultPrice: number; pricePerPlatform: number; isActive: boolean; items: MarketingItem[] }
+export interface Subscription { id: number; projectId: number; marketingPackageId: number; packageName: string; priceAtPurchase: number; platforms: string[]; startDate: string; endDate: string; status: number; items: { id: number; nameSnapshot: string; quantity: number }[] }
 
 export interface TaskItem { id: number; projectId?: number; trackId: number; title: string; description: string; rewardAmount: number; status: number; publishedDeadline: string; extensionDeadline: string | null; isAssignedToMe?: boolean; assignedFreelancerId?: number | null }
 export interface TaskFile { fileId: number; originalFileName: string; contentType: string; sizeInBytes: number }

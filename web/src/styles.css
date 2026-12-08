@@ -237,3 +237,34 @@ html[lang="ar"] .nav .group, html[lang="ar"] .pillbadge { letter-spacing: 0; tex
 .lang-btn { min-height: 36px; padding: .25rem .8rem; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; cursor: pointer; font-size: .85rem; }
 .lang-btn:hover { background: var(--surface-2); }
 .hero .lang-btn, .on-dark .lang-btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); }
+
+/* ---- Social platforms, prices, live examples */
+.plat-ico { display: inline-grid; place-items: center; border-radius: 10px; flex: none; }
+.plat-row { display: inline-flex; flex-wrap: wrap; gap: .4rem; }
+.plat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+@media (min-width: 560px) { .plat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.plat-opt { display: flex; align-items: center; gap: .6rem; min-height: 56px; padding: .5rem .6rem; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); text-align: start; cursor: pointer; position: relative; }
+.plat-opt:hover { background: var(--surface-2); }
+.plat-opt.on { border-color: var(--slate); background: var(--sky-soft); }
+.plat-txt { display: grid; line-height: 1.25; min-width: 0; }
+.plat-txt strong { font-size: .92rem; }
+.plat-tick { position: absolute; inset-block-start: 4px; inset-inline-end: 8px; color: var(--ok); font-weight: 700; }
+.total-box { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem 1rem; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px dashed var(--border); font-variant-numeric: tabular-nums; }
+.total-box strong { font-size: 1.25rem; color: var(--navy); }
+.price-line { display: flex; align-items: baseline; gap: .5rem; }
+.price-line strong { font-size: 1.25rem; color: var(--navy); }
+.price-card { display: grid; gap: .5rem; padding: 1rem; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border); }
+.price-row { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; font-variant-numeric: tabular-nums; }
+.price-row strong { color: var(--navy); }
+.price-row.total { border-top: 1px solid var(--border); padding-top: .5rem; font-weight: 700; }
+.example { display: grid; gap: .75rem; text-decoration: none; color: inherit; transition: box-shadow .15s, transform .15s; }
+.example:hover { box-shadow: 0 8px 24px rgba(24,28,51,.12); transform: translateY(-2px); }
+.shot { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-2); }
+.shot-bar { display: flex; align-items: center; gap: .3rem; padding: .45rem .6rem; background: #eceff5; border-bottom: 1px solid var(--border); }
+.shot-bar i { width: 9px; height: 9px; border-radius: 50%; background: #c7ccda; }
+.shot-url { margin-inline-start: .5rem; font-size: .75rem; color: var(--text-2); direction: ltr; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shot img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+.shot-fallback { aspect-ratio: 16 / 10; display: grid; place-content: center; text-align: center; gap: .25rem; background: linear-gradient(135deg, var(--sky-soft), var(--gold-soft)); color: var(--navy); }
+.shot-fallback span { font-size: .85rem; color: var(--text-2); direction: ltr; }
+.price-row strong { white-space: nowrap; }
+@media (max-width: 760px) { .sol-info { order: -1; } }
