@@ -7,6 +7,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { Async, Badge, ErrorBox, PageHead, useAction, useAsync } from "../../ui/Components";
 import { fmtDateTime, priorityLabel, supportStatus } from "../../ui/format";
 import { useToast } from "../../ui/toast";
+import { tr } from "../../i18n";
 
 export default function Ticket() {
   const id = intParam(useParams().id);
@@ -23,15 +24,15 @@ function Inner({ id }: { id: number }) {
   return (
     <Async state={t}>{(d) => (
       <>
-        <PageHead title={d.subject} sub={`Opened ${fmtDateTime(d.createdAt)}`} actions={<><Badge label={supportStatus(d.status)} /><Badge label={priorityLabel(d.priority)} /><Link className="btn ghost sm" to="/app/support">All tickets</Link></>} />
+        <PageHead title={d.subject} sub={tr("Opened {date}", { date: fmtDateTime(d.createdAt) })} actions={<><Badge label={supportStatus(d.status)} /><Badge label={priorityLabel(d.priority)} /><Link className="btn ghost sm" to="/app/support">{tr("All tickets")}</Link></>} />
         <div className="card stack" style={{ maxWidth: 820 }}>
-          <div className="chat">{d.messages.map((m) => <div key={m.id} className={`msg${m.senderUserId === user?.userId ? " mine" : ""}`}>{m.messageText}<div className="meta">{m.senderUserId === user?.userId ? "You" : admin ? "User" : "Support"} · {fmtDateTime(m.sentAt)}</div></div>)}</div>
+          <div className="chat">{d.messages.map((m) => <div key={m.id} className={`msg${m.senderUserId === user?.userId ? " mine" : ""}`}>{m.messageText}<div className="meta">{m.senderUserId === user?.userId ? "You" : admin ? "User" : tr("Support")} · {fmtDateTime(m.sentAt)}</div></div>)}</div>
           <ErrorBox error={a.error} />
           {d.status !== SupportStatus.Closed ? <>
-            <label className="sr-only" htmlFor="reply">Your reply</label>
-            <textarea id="reply" className="input" placeholder="Write a reply…" maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} />
-            <div className="row"><button className="btn gold" disabled={a.busy || !text.trim()} onClick={send}>Send reply</button><button className="btn ghost" disabled={a.busy} onClick={close}>Close ticket</button>
-              {admin && d.status === SupportStatus.Open && <button className="btn ghost" disabled={a.busy} onClick={() => setStatus(SupportStatus.InProgress)}>Mark in progress</button>}</div></> : <div className="alert ok">This ticket is closed.</div>}
+            <label className="sr-only" htmlFor="reply">{tr("Your reply")}</label>
+            <textarea id="reply" className="input" placeholder={tr("Write a reply…")} maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} />
+            <div className="row"><button className="btn gold" disabled={a.busy || !text.trim()} onClick={send}>{tr("Send reply")}</button><button className="btn ghost" disabled={a.busy} onClick={close}>{tr("Close ticket")}</button>
+              {admin && d.status === SupportStatus.Open && <button className="btn ghost" disabled={a.busy} onClick={() => setStatus(SupportStatus.InProgress)}>{tr("Mark in progress")}</button>}</div></> : <div className="alert ok">{tr("This ticket is closed.")}</div>}
         </div>
       </>)}</Async>
   );

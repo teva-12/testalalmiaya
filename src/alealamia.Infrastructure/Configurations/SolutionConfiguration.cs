@@ -16,6 +16,8 @@ public class SolutionConfiguration : IEntityTypeConfiguration<Solution>
         b.Property(x => x.Description).IsRequired().HasMaxLength(4000);
         b.Property(x => x.Features).IsRequired().HasMaxLength(4000);
         b.Property(x => x.DemoUrl).HasMaxLength(500);
+        b.Property(x => x.Price).IsRequired().HasPrecision(18, 2);
+        b.Property(x => x.CustomizationPrice).HasPrecision(18, 2);
         b.Property(x => x.SortOrder).IsRequired();
         b.Property(x => x.IsActive).IsRequired();
         b.Property(x => x.CreatedAt).IsRequired().HasColumnType("datetime2");

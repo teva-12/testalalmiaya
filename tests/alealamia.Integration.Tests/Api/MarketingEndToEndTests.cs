@@ -120,6 +120,58 @@ public class MarketingEndToEndTests
     }
 
     [SqlServerFact]
+    public async System.Threading.Tasks.Task APackagePricedPerPlatform_CostsPlatformsTimesThePrice()
+    {
+        var created = await _api.Admin.PostJsonAsync("api/admin/marketing/packages", new
+        {
+            name = "Per platform " + Guid.NewGuid().ToString("N")[..8],
+            durationMonths = 3,
+            defaultPrice = 0,
+            pricePerPlatform = 5000m
+        });
+        await created.ExpectAsync(HttpStatusCode.Created);
+        var package = await created.ReadAsync<MarketingPackageDto>();
+        Assert.Equal(5000m, package.PricePerPlatform);
+
+        var (client, project) = await ClientWithProjectAsync();
+
+        // at least one platform is required, and only supported platforms are accepted
+        await (await client.PostJsonAsync($"api/projects/{project.Id}/marketing", new { marketingPackageId = package.Id }))
+            .ExpectAsync(HttpStatusCode.BadRequest);
+        await (await client.PostJsonAsync($"api/projects/{project.Id}/marketing", new { marketingPackageId = package.Id, platforms = new[] { "myspace" } }))
+            .ExpectAsync(HttpStatusCode.BadRequest);
+
+        // duplicates and letter case do not change the total
+        var bought = await client.PostJsonAsync($"api/projects/{project.Id}/marketing",
+            new { marketingPackageId = package.Id, platforms = new[] { "Facebook", "instagram", "facebook", "tiktok" } });
+        await bought.ExpectAsync(HttpStatusCode.Created);
+        var subscription = await bought.ReadAsync<ProjectMarketingPackageDto>();
+        Assert.Equal(15000m, subscription.PriceAtPurchase);
+        Assert.Equal(new[] { "facebook", "instagram", "tiktok" }, subscription.Platforms);
+
+        // the admin raises the price afterwards; the subscription keeps what was agreed
+        await (await _api.Admin.PutAsJsonAsync($"api/admin/marketing/packages/{package.Id}",
+            new { name = package.Name, durationMonths = 3, defaultPrice = 0, pricePerPlatform = 9000m, isActive = true }, ApiJson.Options))
+            .ExpectAsync(HttpStatusCode.OK);
+        var again = await client.GetAsAsync<ProjectMarketingPackageDto>($"api/projects/{project.Id}/marketing/{subscription.Id}");
+        Assert.Equal(15000m, again.PriceAtPurchase);
+    }
+
+    [SqlServerFact]
+    public async System.Threading.Tasks.Task AFlatPricePackage_IgnoresPlatforms()
+    {
+        var package = await CreatePackageAsync(price: 3000m);
+        var (client, project) = await ClientWithProjectAsync();
+
+        var bought = await client.PostJsonAsync($"api/projects/{project.Id}/marketing",
+            new { marketingPackageId = package.Id, platforms = new[] { "facebook" } });
+        await bought.ExpectAsync(HttpStatusCode.Created);
+        var subscription = await bought.ReadAsync<ProjectMarketingPackageDto>();
+        Assert.Equal(3000m, subscription.PriceAtPurchase);
+        Assert.Empty(subscription.Platforms);
+    }
+
+    [SqlServerFact]
     public async System.Threading.Tasks.Task Rules_ForRolesAndInput()
     {
         var (client, project) = await ClientWithProjectAsync();

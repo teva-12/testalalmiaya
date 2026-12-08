@@ -19,7 +19,7 @@ namespace alealamia.API
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-            builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
+            builder.Services.AddControllers(options => options.Filters.Add<AuditActionFilter>()).ConfigureApiBehaviorOptions(options =>
             {
                 // Every 400 carries a readable Detail (the field messages) next to the per-field errors.
                 options.InvalidModelStateResponseFactory = context =>

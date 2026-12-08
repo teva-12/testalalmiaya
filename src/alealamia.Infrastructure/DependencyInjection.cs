@@ -1,5 +1,6 @@
 ﻿using alealamia.Application.Interfaces.Repositories;
 using alealamia.Application.Interfaces.Services;
+using alealamia.Infrastructure.Services.Audit;
 using alealamia.Infrastructure.Services.Email;
 using alealamia.Infrastructure.Common.Options;
 using alealamia.Infrastructure.Identity;
@@ -100,6 +101,8 @@ public static class DependencyInjection
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IAdminNotifier, AdminNotifier>();
         services.AddScoped<IUserNotifier, UserNotifier>();
+        services.AddScoped<IAuditLogService, AuditLogService>();
+        services.AddHostedService<AuditLogRetentionService>();
 
         // A reset link is valid for one hour.
         services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromHours(1));

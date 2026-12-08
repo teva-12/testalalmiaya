@@ -1,6 +1,7 @@
 ﻿using alealamia.Application.DTOs.MarketingPackages;
 using alealamia.Application.Interfaces.Repositories;
 using alealamia.Application.Interfaces.Services;
+using alealamia.Domain.Constants;
 using alealamia.Domain.Entities;
 using alealamia.Domain.Enums;
 using Task = System.Threading.Tasks.Task;
@@ -40,6 +41,21 @@ namespace alealamia.Application.Services
             if (!package.IsActive)
                 throw new InvalidOperationException("This package is not available.");
 
+            // A package priced per platform costs (platforms chosen x price per platform); the client must pick at least one.
+            var platforms = SocialPlatforms.Normalize(dto.Platforms);
+            decimal price;
+            if (package.PricePerPlatform > 0)
+            {
+                if (platforms.Count == 0)
+                    throw new ArgumentException("Choose at least one social platform for this package.");
+                price = package.PricePerPlatform * platforms.Count;
+            }
+            else
+            {
+                platforms.Clear();
+                price = package.DefaultPrice;
+            }
+
             var startDate = dto.StartDate == default ? DateTime.UtcNow : dto.StartDate;
 
             var existing = await _purchaseRepository.GetByProjectIdAsync(dto.ProjectId);
@@ -52,7 +68,8 @@ namespace alealamia.Application.Services
             {
                 ProjectId = dto.ProjectId,
                 MarketingPackageId = package.Id,
-                PriceAtPurchase = package.DefaultPrice,
+                PriceAtPurchase = price,
+                Platforms = string.Join(",", platforms),
                 StartDate = startDate,
                 EndDate = startDate.AddMonths(package.DurationMonths),
                 Status = MarketingSubscriptionStatus.Active,
@@ -112,6 +129,7 @@ namespace alealamia.Application.Services
             MarketingPackageId = p.MarketingPackageId,
             PackageName = packageName,
             PriceAtPurchase = p.PriceAtPurchase,
+            Platforms = SocialPlatforms.Split(p.Platforms),
             StartDate = p.StartDate,
             EndDate = p.EndDate,
             // BR-16: a subscription expires by itself at its end date.

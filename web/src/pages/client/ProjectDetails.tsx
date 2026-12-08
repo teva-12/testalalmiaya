@@ -1,12 +1,14 @@
-import { useState } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { useState, type FormEvent } from "react";
+import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { api } from "../../api/client";
 import { intParam } from "../../api/safe";
 import type { MarketingPackage, Meeting, ProjectDetails as PD, Subscription } from "../../api/types";
 import { SubscriptionStatus } from "../../api/types";
-import { Async, Badge, ErrorBox, Modal, PageHead, useAction, useAsync } from "../../ui/Components";
+import { Async, Badge, ErrorBox, Field, Modal, PageHead, useAction, useAsync } from "../../ui/Components";
+import { isPerPlatform, PlatformPicker, PlatformRow, packageTotal } from "../../ui/Social";
 import { fmtDate, fmtDateTime, fmtMoney, meetingStatus, projectStatus, subscriptionStatus } from "../../ui/format";
 import { useToast } from "../../ui/toast";
+import { tr } from "../../i18n";
 
 export default function ProjectDetails() {
   const id = intParam(useParams().id);
@@ -18,7 +20,7 @@ function Inner({ id }: { id: number }) {
   const p = useAsync(() => api.get<PD>(`/api/projects/${id}`), [id]);
   const subs = useAsync(() => api.get<Subscription[]>(`/api/projects/${id}/marketing`), [id]);
   const meetings = useAsync(() => api.get<Meeting[]>("/api/meetings"), []);
-  const [buy, setBuy] = useState(false); const [meet, setMeet] = useState(false);
+  const [buy, setBuy] = useState(false); const [meet, setMeet] = useState(useSearchParams()[0].get("meeting") === "1"); const [edit, setEdit] = useState(false);
   const toast = useToast(); const a = useAction();
 
   const cancel = (sid: number) => { if (!confirm("Cancel this subscription?")) return; a.run(async () => { await api.post(`/api/projects/${id}/marketing/${sid}/cancel`); toast("Subscription cancelled."); subs.reload(); }); };
@@ -26,28 +28,29 @@ function Inner({ id }: { id: number }) {
   return (
     <Async state={p}>{(d) => (
       <>
-        <PageHead title={d.title} sub={`Created ${fmtDate(d.createdAt)}`} actions={<><Badge label={projectStatus(d.status)} /><Link to="/app/client" className="btn ghost sm">All projects</Link></>} />
+        <PageHead title={d.title} sub={tr("Created {date}", { date: fmtDate(d.createdAt) })} actions={<><Badge label={projectStatus(d.status)} />{(d.status === 0 || d.status === 1) && <button className="btn ghost sm" onClick={() => setEdit(true)}>{tr("Edit request")}</button>}<Link to="/app/client" className="btn ghost sm">{tr("All projects")}</Link></>} />
         <div className="grid two">
-          <div className="card stack"><h3>Brief</h3><p className="break" style={{ whiteSpace: "pre-wrap" }}>{d.description}</p>
-            <div><span className="muted small">Price</span><div><strong style={{ fontSize: "1.3rem" }}>{fmtMoney(d.finalPrice, d.currency)}</strong></div>{d.finalPrice === null && <span className="hint">Set after our team reviews the request.</span>}</div></div>
-          <div className="card"><h3>Services</h3>{d.services.length === 0 ? <p className="muted">None</p> : <ul style={{ paddingLeft: "1.1rem", margin: 0 }}>{d.services.map((s) => <li key={s.id}><strong>{s.serviceName}</strong>{s.customizationDetails && <div className="muted small break">{s.customizationDetails}</div>}</li>)}</ul>}</div>
+          <div className="card stack"><h3>{tr("Brief")}</h3><p className="break" style={{ whiteSpace: "pre-wrap" }}>{d.description}</p>
+            <div><span className="muted small">{tr("Price")}</span><div><strong style={{ fontSize: "1.3rem" }}>{fmtMoney(d.finalPrice, d.currency)}</strong></div>{d.finalPrice === null && <span className="hint">Set after our team reviews the request.</span>}</div></div>
+          <div className="card"><h3>{tr("Services")}</h3>{d.services.length === 0 ? <p className="muted">{tr("None")}</p> : <ul style={{ paddingInlineStart: "1.1rem", margin: 0 }}>{d.services.map((s) => <li key={s.id}><strong>{s.serviceName}</strong>{s.customizationDetails && <div className="muted small break">{s.customizationDetails}</div>}</li>)}</ul>}</div>
         </div>
         <div className="grid two" style={{ marginTop: "1rem" }}>
-          <div className="card"><h3>Progress</h3><ul className="timeline">{[...d.statusHistory].reverse().map((h) => <li key={h.id}><Badge label={projectStatus(h.newStatus)} /> <span className="muted small">{fmtDateTime(h.changedAt)}</span>{h.notes && <div className="small break">{h.notes}</div>}</li>)}</ul></div>
+          <div className="card"><h3>{tr("Progress")}</h3><ul className="timeline">{[...d.statusHistory].reverse().map((h) => <li key={h.id}><Badge label={projectStatus(h.newStatus)} /> <span className="muted small">{fmtDateTime(h.changedAt)}</span>{h.notes && <div className="small break">{h.notes}</div>}</li>)}</ul></div>
           <div className="card stack">
-            <div className="row between"><h3 style={{ margin: 0 }}>Meetings</h3><button className="btn sm" onClick={() => setMeet(true)}>Request a meeting</button></div>
+            <div className="row between"><h3 style={{ margin: 0 }}>{tr("Meetings")}</h3><button className="btn sm" onClick={() => setMeet(true)}>{tr("Request a meeting")}</button></div>
             <Async state={meetings}>{(all) => { const mine = all.filter((m) => m.projectId === id); return mine.length === 0 ? <p className="muted">No meetings yet.</p> : <ul className="stack sm" style={{ listStyle: "none", padding: 0, margin: 0 }}>{mine.map((m) => <li key={m.id} className="row between"><span>{fmtDateTime(m.proposedAt)}</span><Badge label={meetingStatus(m.status)} />{m.adminNotes && <span className="small muted break" style={{ flexBasis: "100%" }}>“{m.adminNotes}”</span>}</li>)}</ul>; }}</Async>
           </div>
         </div>
         <div className="card stack" style={{ marginTop: "1rem" }}>
-          <div className="row between"><h3 style={{ margin: 0 }}>Marketing subscriptions</h3><button className="btn gold sm" onClick={() => setBuy(true)}>Add a package</button></div>
+          <div className="row between"><h3 style={{ margin: 0 }}>{tr("Marketing subscriptions")}</h3><button className="btn gold sm" onClick={() => setBuy(true)}>{tr("Add a package")}</button></div>
           <ErrorBox error={a.error} />
           <Async state={subs}>{(list) => list.length === 0 ? <p className="muted">No marketing package on this project yet.</p> :
-            <div className="table-wrap"><table className="table stackable"><thead><tr><th>Package</th><th>Status</th><th>Runs</th><th className="num">Price</th><th /></tr></thead><tbody>
-              {list.map((s) => <tr key={s.id}><td data-label="Package"><strong>{s.packageName}</strong></td><td data-label="Status"><Badge label={subscriptionStatus(s.status)} /></td><td data-label="Runs">{fmtDate(s.startDate)} → {fmtDate(s.endDate)}</td><td data-label="Price" className="num">{fmtMoney(s.priceAtPurchase, d.currency)}</td>
-                <td className="right">{s.status === SubscriptionStatus.Active && <button className="btn ghost sm" onClick={() => cancel(s.id)}>Cancel</button>}</td></tr>)}</tbody></table></div>}
+            <div className="table-wrap"><table className="table stackable"><thead><tr><th>{tr("Package")}</th><th>{tr("Status")}</th><th>{tr("Runs")}</th><th className="num">{tr("Price")}</th><th /></tr></thead><tbody>
+              {list.map((s) => <tr key={s.id}><td data-label={tr("Package")}><strong>{s.packageName}</strong>{(s.platforms ?? []).length > 0 && <div style={{ marginTop: ".35rem" }}><PlatformRow keys={s.platforms} size={24} /></div>}</td><td data-label={tr("Status")}><Badge label={subscriptionStatus(s.status)} /></td><td data-label={tr("Runs")}>{fmtDate(s.startDate)} → {fmtDate(s.endDate)}</td><td data-label={tr("Price")} className="num">{fmtMoney(s.priceAtPurchase, d.currency)}</td>
+                <td className="right">{s.status === SubscriptionStatus.Active && <button className="btn ghost sm" onClick={() => cancel(s.id)}>{tr("Cancel")}</button>}</td></tr>)}</tbody></table></div>}
           </Async>
         </div>
+        {edit && <EditProject d={d} onClose={() => setEdit(false)} onDone={() => { setEdit(false); p.reload(); }} />}
         {buy && <BuyModal projectId={id} onClose={() => setBuy(false)} onDone={() => { setBuy(false); subs.reload(); }} />}
         {meet && <MeetingModal projectId={id} onClose={() => setMeet(false)} onDone={() => { setMeet(false); meetings.reload(); }} />}
       </>)}
@@ -58,15 +61,19 @@ function Inner({ id }: { id: number }) {
 export function BuyModal({ projectId, packageId, onClose, onDone }: { projectId: number; packageId?: number; onClose: () => void; onDone: () => void }) {
   const pk = useAsync(() => api.get<MarketingPackage[]>("/api/marketing/packages"));
   const [sel, setSel] = useState<number | null>(packageId ?? null);
+  const [platforms, setPlatforms] = useState<string[]>([]);
   const a = useAction(); const toast = useToast();
+  const chosen = pk.data?.find((m) => m.id === sel) ?? null;
+  const per = chosen ? isPerPlatform(chosen) : false;
   return (
-    <Modal title="Add a marketing package" onClose={onClose}>
+    <Modal title={tr("Add a marketing package")} onClose={onClose}>
       <div className="stack">
         <Async state={pk}>{(list) => <div className="stack sm">{list.map((m) => (
-          <label key={m.id} className="check" style={{ alignItems: "flex-start" }}><input type="radio" name="pkg" checked={sel === m.id} onChange={() => setSel(m.id)} /><span><strong>{m.name}</strong> — {fmtMoney(m.defaultPrice)} / {m.durationMonths} mo<br /><span className="muted small">{m.description}</span></span></label>))}</div>}</Async>
-        <p className="hint">The price is locked at purchase. The subscription starts today.</p>
+          <label key={m.id} className="check" style={{ alignItems: "flex-start" }}><input type="radio" name="pkg" checked={sel === m.id} onChange={() => setSel(m.id)} /><span><strong>{m.name}</strong> — {isPerPlatform(m) ? `${fmtMoney(m.pricePerPlatform)} ${tr("per platform")}` : fmtMoney(m.defaultPrice)} / {m.durationMonths} {tr("mo")}<br /><span className="muted small">{m.description}</span></span></label>))}</div>}</Async>
+        {chosen && per && <PlatformPicker price={chosen.pricePerPlatform} value={platforms} onChange={setPlatforms} />}
+        <p className="hint">{tr("The price is locked at purchase. The subscription starts today.")}</p>
         <ErrorBox error={a.error} />
-        <button className="btn gold" disabled={!sel || a.busy} onClick={() => a.run(async () => { await api.post(`/api/projects/${projectId}/marketing`, { marketingPackageId: sel }); toast("Package added to your project."); onDone(); })}>Confirm purchase</button>
+        <button className="btn gold" disabled={!chosen || a.busy || (per && platforms.length === 0)} onClick={() => a.run(async () => { await api.post(`/api/projects/${projectId}/marketing`, { marketingPackageId: sel, platforms: per ? platforms : undefined }); toast(tr("Package added to your project.")); onDone(); })}>{chosen ? `${tr("Confirm purchase")} — ${fmtMoney(packageTotal(chosen, platforms))}` : tr("Confirm purchase")}</button>
       </div>
     </Modal>
   );
@@ -76,12 +83,30 @@ export function MeetingModal({ projectId, onClose, onDone }: { projectId: number
   const [when, setWhen] = useState(""); const a = useAction(); const toast = useToast();
   const min = new Date(Date.now() + 3600_000).toISOString().slice(0, 16);
   return (
-    <Modal title="Request a meeting" onClose={onClose}>
+    <Modal title={tr("Request a meeting")} onClose={onClose}>
       <div className="stack">
         <div className="field"><label htmlFor="when">Preferred date and time</label><input id="when" className="input" type="datetime-local" min={min} value={when} onChange={(e) => setWhen(e.target.value)} /></div>
         <ErrorBox error={a.error} />
         <button className="btn gold" disabled={!when || a.busy} onClick={() => a.run(async () => { await api.post("/api/meetings", { projectId, proposedAt: new Date(when).toISOString() }); toast("Meeting requested. We will confirm shortly."); onDone(); })}>Send request</button>
       </div>
+    </Modal>
+  );
+}
+
+function EditProject({ d, onClose, onDone }: { d: PD; onClose: () => void; onDone: () => void }) {
+  const [title, setTitle] = useState(d.title); const [description, setDescription] = useState(d.description); const [custom, setCustom] = useState(d.hasCustomization);
+  const a = useAction(); const toast = useToast();
+  const submit = (e: FormEvent) => { e.preventDefault(); a.run(async () => { await api.put(`/api/projects/${d.id}`, { title: title.trim(), description: description.trim(), hasCustomization: custom }); toast("Request updated."); onDone(); }); };
+  return (
+    <Modal title={tr("Edit your request")} onClose={onClose}>
+      <form className="stack" onSubmit={submit}>
+        <p className="muted small">You can edit the request until our team starts work on it.</p>
+        <Field id="pt" label={tr("Project name")}><input id="pt" className="input" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
+        <Field id="pd" label={tr("What do you need?")}><textarea id="pd" className="input" required maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
+        <label className="check"><input type="checkbox" checked={custom} onChange={(e) => setCustom(e.target.checked)} /> I need custom work beyond the standard package</label>
+        <ErrorBox error={a.error} />
+        <button className="btn gold" disabled={a.busy || !title.trim() || !description.trim()}>{tr("Save changes")}</button>
+      </form>
     </Modal>
   );
 }

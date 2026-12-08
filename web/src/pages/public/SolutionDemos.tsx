@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { tr } from "../../i18n";
 
 /** Interactive mock-ups of the five solutions. Pure front-end: nothing here talks to the server. */
 
@@ -27,8 +28,8 @@ function CartList({ cart, onClear }: { cart: Cart; onClear: () => void }) {
   return (
     <div className="mock-cart">
       {lines.length === 0 ? <p className="muted small">Tap an item to start an order.</p> : lines.map((m) => <div key={m.id} className="row between small"><span>{m.name} ×{cart[m.id]}</span><span>{money(m.price * cart[m.id])}</span></div>)}
-      <div className="row between"><strong>Total</strong><strong>{money(cartTotal(cart))}</strong></div>
-      <button type="button" className="btn ghost sm" onClick={onClear} disabled={lines.length === 0}>Clear</button>
+      <div className="row between"><strong>{tr("Total")}</strong><strong>{money(cartTotal(cart))}</strong></div>
+      <button type="button" className="btn ghost sm" onClick={onClear} disabled={lines.length === 0}>{tr("Clear")}</button>
     </div>
   );
 }
@@ -60,7 +61,7 @@ export function WebsiteDemo() {
         <nav className="row" aria-label="Demo site">{(["Home", "Menu", "Contact"] as const).map((p) => <button key={p} type="button" className={`tab ${page === p ? "on" : ""}`} aria-pressed={page === p} onClick={() => { setPage(p); setSent(false); }}>{p}</button>)}</nav>
         {page === "Home" && <div className="mock-hero"><h3>Fresh food, made daily</h3><p className="muted small">Open every day 9am – 1am. Order online or visit us.</p><button type="button" className="btn gold sm" onClick={() => setPage("Menu")}>See the menu</button></div>}
         {page === "Menu" && <ul className="mock-list">{MENU.map((m) => <li key={m.id} className="row between"><span>{m.name}</span><strong>{money(m.price)}</strong></li>)}</ul>}
-        {page === "Contact" && (sent ? <div className="alert ok" role="status">Thanks! We will call you back shortly.</div> : <form className="stack sm" onSubmit={(e) => { e.preventDefault(); setSent(true); }}><input className="input" placeholder="Your name" aria-label="Your name" required /><input className="input" placeholder="Phone" aria-label="Phone" required /><button className="btn gold sm">Send</button></form>)}
+        {page === "Contact" && (sent ? <div className="alert ok" role="status">Thanks! We will call you back shortly.</div> : <form className="stack sm" onSubmit={(e) => { e.preventDefault(); setSent(true); }}><input className="input" placeholder={tr("Your name")} aria-label={tr("Your name")} required /><input className="input" placeholder={tr("Phone")} aria-label={tr("Phone")} required /><button className="btn gold sm">{tr("Send")}</button></form>)}
       </div>
     </Frame>
   );
@@ -91,7 +92,7 @@ export function OrderSyncDemo() {
         <div className="row"><span className="muted small">Simulate an order from:</span>{(["Website", "Mobile app", "Phone"] as const).map((f) => <button key={f} type="button" className="btn ghost sm" onClick={() => simulate(f)}>{f}</button>)}</div>
         {orders.length === 0 ? <p className="muted small">No orders yet. Try one of the buttons above.</p> : <ul className="mock-list">{orders.map((o) => (
           <li key={o.n} className="row between"><span>#{o.n} · {o.from} · {money(o.total)}</span>
-            {o.status === "Ready" ? <span className="badge ok">Ready</span> : <button type="button" className="btn sm" onClick={() => advance(o.n)}>{o.status === "New" ? "Accept" : "Mark ready"}</button>}</li>))}</ul>}
+            {o.status === "Ready" ? <span className="badge ok">Ready</span> : <button type="button" className="btn sm" onClick={() => advance(o.n)}>{o.status === "New" ? tr("Accept") : "Mark ready"}</button>}</li>))}</ul>}
       </div>
     </Frame>
   );

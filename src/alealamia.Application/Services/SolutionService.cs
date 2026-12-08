@@ -55,6 +55,8 @@ namespace alealamia.Application.Services
                 Description = dto.Description.Trim(),
                 Features = string.Join("\n", features),
                 DemoUrl = demoUrl,
+                Price = dto.Price,
+                CustomizationPrice = dto.CustomizationPrice,
                 ServiceId = dto.ServiceId,
                 SortOrder = dto.SortOrder,
                 IsActive = dto.IsActive,
@@ -82,6 +84,8 @@ namespace alealamia.Application.Services
             solution.Description = dto.Description.Trim();
             solution.Features = string.Join("\n", features);
             solution.DemoUrl = demoUrl;
+            solution.Price = dto.Price;
+            solution.CustomizationPrice = dto.CustomizationPrice;
             solution.ServiceId = dto.ServiceId;
             solution.SortOrder = dto.SortOrder;
             solution.IsActive = dto.IsActive;
@@ -126,6 +130,9 @@ namespace alealamia.Application.Services
             if (features.Any(f => f.Length > 200 || f.Contains('\n')))
                 throw new ArgumentException("Each feature must be a single line of at most 200 characters.");
 
+            if (dto.Price < 0 || dto.CustomizationPrice < 0)
+                throw new ArgumentException("Prices cannot be negative.");
+
             demoUrl = string.IsNullOrWhiteSpace(dto.DemoUrl) ? null : dto.DemoUrl.Trim();
             if (demoUrl is not null &&
                 !(Uri.TryCreate(demoUrl, UriKind.Absolute, out var uri) &&
@@ -164,6 +171,8 @@ namespace alealamia.Application.Services
             Description = s.Description,
             Features = s.Features.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList(),
             DemoUrl = s.DemoUrl,
+            Price = s.Price,
+            CustomizationPrice = s.CustomizationPrice,
             ServiceId = s.ServiceId,
             SortOrder = s.SortOrder,
             IsActive = s.IsActive,

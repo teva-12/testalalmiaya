@@ -1,19 +1,20 @@
 import { ApprovalStatus, MeetingStatus, OfferStatus, ProjectStatus, ReviewDecision, SubmissionStatus, SubscriptionStatus, SupportPriority, SupportStatus, TaskStatus } from "../api/types";
+import { isRtl, tr } from "../i18n";
 
 type Tone = "ok" | "warn" | "bad" | "gold" | "";
 export interface Label { text: string; tone: Tone }
 
-const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-const dateTimeFmt = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-export const fmtDate = (v?: string | null) => (v ? dateFmt.format(new Date(v)) : "—");
-export const fmtDateTime = (v?: string | null) => (v ? dateTimeFmt.format(new Date(v)) : "—");
+// Latin digits in both languages, so amounts and dates read the same everywhere.
+const locale = () => (isRtl() ? "ar-EG-u-nu-latn" : "en-GB");
+export const fmtDate = (v?: string | null) => (v ? new Intl.DateTimeFormat(locale(), { day: "2-digit", month: "short", year: "numeric" }).format(new Date(v)) : "—");
+export const fmtDateTime = (v?: string | null) => (v ? new Intl.DateTimeFormat(locale(), { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(v)) : "—");
 export function fmtMoney(v: number | null | undefined, currency = "EGP") {
   if (v === null || v === undefined) return "—";
   return `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v)} ${currency}`;
 }
 export function fmtSize(b: number) { return b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`; }
 
-const map = (m: Record<number, Label>) => (n: number): Label => m[n] ?? { text: `Status ${n}`, tone: "" };
+const map = (m: Record<number, Label>) => (n: number): Label => { const l = m[n]; return l ? { ...l, text: tr(l.text) } : { text: `Status ${n}`, tone: "" }; };
 
 export const projectStatus = map({
   [ProjectStatus.Pending]: { text: "Pending review", tone: "warn" }, [ProjectStatus.UnderReview]: { text: "Under review", tone: "" },

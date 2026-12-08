@@ -4,6 +4,7 @@ import { homeFor, useAuth } from "../auth/AuthContext";
 import { safeRedirect } from "../api/safe";
 import { ApiError } from "../api/client";
 import type { Role } from "../api/types";
+import { tr } from "../i18n";
 
 const CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim();
 
@@ -67,13 +68,13 @@ export function GoogleSignIn({ next, role }: { next: string | null; role?: "Clie
   if (!CLIENT_ID) return null;
   return (
     <div className="stack sm">
-      <div className="divider"><span>or</span></div>
+      <div className="divider"><span>{tr("or")}</span></div>
       {pending ? (
         <div className="stack sm">
-          <p className="small center">You're new here. How will you use Al-Alamia?</p>
+          <p className="small center">{tr("You're new here. How will you use Al-Alamia?")}</p>
           <div className="row" style={{ justifyContent: "center" }}>
-            <button type="button" className="btn ghost sm" disabled={busy} onClick={() => void finish(pending, "Client")}>I own a business</button>
-            <button type="button" className="btn ghost sm" disabled={busy} onClick={() => void finish(pending, "Freelancer")}>I'm a freelancer</button>
+            <button type="button" className="btn ghost sm" disabled={busy} onClick={() => void finish(pending, "Client")}>{tr("I own a business")}</button>
+            <button type="button" className="btn ghost sm" disabled={busy} onClick={() => void finish(pending, "Freelancer")}>{tr("I'm a freelancer")}</button>
           </div>
         </div>
       ) : <div ref={slot} className="google-slot" aria-busy={busy} />}

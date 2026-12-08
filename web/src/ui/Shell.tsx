@@ -4,6 +4,7 @@ import { api } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import type { Role } from "../api/types";
 import { Logo } from "./Logo";
+import { LangSwitch, tr } from "../i18n";
 import { IBell, IBox, ICal, IChat, IFolder, IHome, IList, IMega, IMenu, IMoney, IOffer, IOut, IShield, ITask, IUser, IUsers } from "./Icons";
 
 interface Item { to: string; label: string; icon: ReactNode; end?: boolean }
@@ -43,7 +44,7 @@ const NAV: Record<Role, Group[]> = {
       { to: "/app/admin/tracks", label: "Tracks and skills", icon: <IList /> },
       { to: "/app/admin/marketing", label: "Marketing packages", icon: <IMega /> },
     ] },
-    { title: "Help", items: [{ to: "/app/support", label: "Support queue", icon: <IChat /> }] },
+    { title: "Help", items: [{ to: "/app/support", label: "Support queue", icon: <IChat /> }, { to: "/app/admin/activity", label: "Activity", icon: <IList /> }] },
   ],
 };
 
@@ -66,7 +67,7 @@ export function Shell() {
   if (!role) return null;
   const initials = (user?.fullName ?? "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
   const bell = (
-    <Link to="/app/notifications" className="icon-btn" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}>
+    <Link to="/app/notifications" className="icon-btn" aria-label={tr("Notifications")}>
       <IBell />{unread > 0 && <span className="count">{unread > 99 ? "99+" : unread}</span>}
     </Link>
   );
@@ -78,12 +79,13 @@ export function Shell() {
       <div>
         <header className="appbar">
           <Logo to="/app" sub={sub} />
-          <nav className="tabs-nav" aria-label="Main navigation">
-            {NAV[role][0]!.items.map((it) => <NavLink key={it.to} to={it.to} end={it.end}>{it.label}</NavLink>)}
+          <nav className="tabs-nav" aria-label={tr("Main navigation")}>
+            {NAV[role][0]!.items.map((it) => <NavLink key={it.to} to={it.to} end={it.end}>{tr(it.label)}</NavLink>)}
           </nav>
           <div className="appbar-actions">
             {bell}
-            <button className="icon-btn" aria-label="Sign out" title="Sign out" onClick={doLogout}><IOut size={18} /></button>
+            <LangSwitch />
+            <button className="icon-btn" aria-label={tr("Sign out")} title={tr("Sign out")} onClick={doLogout}><IOut size={18} /></button>
             <Link className="avatar" to="/app/account" aria-label={`Account — ${user?.fullName ?? ""}`}>{initials}</Link>
           </div>
         </header>
@@ -94,27 +96,28 @@ export function Shell() {
 
   return (
     <div className="shell">
-      <aside className={`sidebar${open ? " open" : ""}`} aria-label="Main navigation">
+      <aside className={`sidebar${open ? " open" : ""}`} aria-label={tr("Main navigation")}>
         <Logo to="/app" onDark sub="Admin console" />
         <nav className="nav">
           {NAV[role].map((g, i) => (
             <div key={i} style={{ display: "contents" }}>
-              {g.title && <div className="group">{g.title}</div>}
+              {g.title && <div className="group">{tr(g.title)}</div>}
               {g.items.map((it) => (
-                <NavLink key={it.to} to={it.to} end={it.end} className={({ isActive }) => (isActive ? "active" : "")}>{it.icon}<span>{it.label}</span></NavLink>
+                <NavLink key={it.to} to={it.to} end={it.end} className={({ isActive }) => (isActive ? "active" : "")}>{it.icon}<span>{tr(it.label)}</span></NavLink>
               ))}
             </div>
           ))}
         </nav>
         <div style={{ marginTop: "auto" }}>
-          <NavLink to="/app/account" className="nav-link" style={{ display: "flex", gap: ".7rem", padding: ".65rem .8rem", color: "#c9d2ea", textDecoration: "none", alignItems: "center", minHeight: 44 }}><span>Account</span></NavLink>
-          <button className="btn ghost sm" style={{ width: "100%", color: "#c9d2ea", borderColor: "rgba(255,255,255,.2)", marginTop: ".4rem" }} onClick={doLogout}><IOut size={16} /> Sign out</button>
+          <NavLink to="/app/account" className="nav-link" style={{ display: "flex", gap: ".7rem", padding: ".65rem .8rem", color: "#c9d2ea", textDecoration: "none", alignItems: "center", minHeight: 44 }}><span>{tr("Account")}</span></NavLink>
+          <button className="btn ghost sm" style={{ width: "100%", color: "#c9d2ea", borderColor: "rgba(255,255,255,.2)", marginTop: ".4rem" }} onClick={doLogout}><IOut size={16} /> {tr("Sign out")}</button>
         </div>
       </aside>
       <div className="main">
         <header className="topbar">
-          <button className="icon-btn menu-btn" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}><IMenu /></button>
+          <button className="icon-btn menu-btn" aria-label={tr("Open menu")} aria-expanded={open} onClick={() => setOpen((o) => !o)}><IMenu /></button>
           <div className="spacer" />
+          <LangSwitch />
           {bell}
           <Link className="avatar" to="/app/account" aria-label={`Account — ${user?.fullName ?? ""}`}>{initials}</Link>
         </header>

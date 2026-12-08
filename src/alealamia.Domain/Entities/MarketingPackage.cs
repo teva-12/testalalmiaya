@@ -7,6 +7,9 @@ public class MarketingPackage
     public string? Description { get; set; }
     public int DurationMonths { get; set; }
     public decimal DefaultPrice { get; set; }
+
+    /// <summary>When above zero the package is priced per social platform the client picks (platforms x this price) instead of the flat DefaultPrice.</summary>
+    public decimal PricePerPlatform { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
