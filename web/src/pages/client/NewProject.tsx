@@ -86,6 +86,8 @@ function NewProjectForm() {
     return () => { alive = false; };
   }, [solutionSlug]);
   const ids = Object.keys(picked).map(Number);
+  // A ready solution already knows what it orders, so the client is not asked to pick services again.
+  const fixedService = !!solutionSlug && (solution === null || solution.serviceId !== null);
   const toggle = (id: number) => setPicked((p) => { const n = { ...p }; if (id in n) delete n[id]; else n[id] = ""; return n; });
   // The price the client saw is recorded in the request so the team and the client talk about the same number.
   const estimate = solution && solution.price > 0
@@ -115,10 +117,10 @@ function NewProjectForm() {
           </div>)}
         <div className="card stack">
           <Field id="t" label={tr("Project title")}><input id="t" className="input" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
-          <Field id="d" label={tr("What does your business need?")} hint={tr("Goals, audience, tone, deadlines — anything that helps.")}><textarea id="d" className="input" required maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
+          <Field id="d" label={solutionSlug ? tr("Tell us about your business") : tr("What does your business need?")} hint={solutionSlug ? tr("Your business name, number of branches, anything we should know.") : tr("Goals, audience, tone, deadlines — anything that helps.")}><textarea id="d" className="input" required maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
         </div>
-        <div className="card stack">
-          <h3>{tr("Services")}</h3>
+        {!fixedService && <div className="card stack">
+          <h3>{solutionSlug ? tr("Services") : tr("What kind of work do you need?")}</h3>
           <Async state={services}>{(list) => (
             <div className="stack sm">{list.filter((s) => s.isActive).map((s) => (
               <div key={s.id} className="card flat stack sm" style={{ background: s.id in picked ? "var(--sky-soft)" : undefined }}>
@@ -129,7 +131,7 @@ function NewProjectForm() {
                 {s.id in picked && <textarea className="input" aria-label={`Details for ${s.name}`} placeholder={tr("Anything specific for this service? (optional)")} maxLength={1000} value={picked[s.id]} onChange={(e) => setPicked({ ...picked, [s.id]: e.target.value })} style={{ minHeight: 70 }} />}
               </div>))}</div>)}
           </Async>
-        </div>
+        </div>}
         <ErrorBox error={a.error} />
         <div className="row"><button className="btn gold" disabled={a.busy || !title.trim() || !description.trim() || ids.length === 0}>{a.busy ? "Submitting…" : "Submit project"}</button><button type="button" className="btn ghost" onClick={() => nav(-1)}>{tr("Cancel")}</button></div>
       </form>

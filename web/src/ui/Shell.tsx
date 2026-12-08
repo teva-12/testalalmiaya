@@ -7,13 +7,13 @@ import { Logo } from "./Logo";
 import { LangSwitch, tr } from "../i18n";
 import { IBell, IBox, ICal, IChat, IFolder, IHome, IList, IMega, IMenu, IMoney, IOffer, IOut, IShield, ITask, IUser, IUsers } from "./Icons";
 
-interface Item { to: string; label: string; icon: ReactNode; end?: boolean }
+interface Item { to: string; label: string; short?: string; icon: ReactNode; end?: boolean }
 interface Group { title?: string; items: Item[] }
 
 const NAV: Record<Role, Group[]> = {
   Client: [{ items: [
-    { to: "/app/client", label: "My projects", icon: <IFolder />, end: true },
-    { to: "/app/client/marketing", label: "Marketing packages", icon: <IMega /> },
+    { to: "/app/client", label: "My projects", short: "Projects", icon: <IFolder />, end: true },
+    { to: "/app/client/marketing", label: "Marketing packages", short: "Marketing", icon: <IMega /> },
     { to: "/app/client/meetings", label: "Meetings", icon: <ICal /> },
     { to: "/app/support", label: "Support", icon: <IChat /> },
   ] }],
@@ -76,7 +76,7 @@ export function Shell() {
   if (role !== "Admin") {
     const sub = role === "Client" ? "Your online presence, world-class" : "Freelancer platform";
     return (
-      <div>
+      <div className={role === "Client" ? "has-bottom-nav" : undefined}>
         <header className="appbar">
           <Logo to="/app" sub={sub} />
           <nav className="tabs-nav" aria-label={tr("Main navigation")}>
@@ -90,6 +90,10 @@ export function Shell() {
           </div>
         </header>
         <main className="content wide" id="main"><Outlet /></main>
+        {role === "Client" && (
+          <nav className="bottom-nav" aria-label={tr("Main navigation")}>
+            {NAV.Client[0]!.items.map((it) => <NavLink key={it.to} to={it.to} end={it.end}>{it.icon}<span>{tr(it.short ?? it.label)}</span></NavLink>)}
+          </nav>)}
       </div>
     );
   }

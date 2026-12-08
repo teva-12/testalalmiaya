@@ -1,6 +1,6 @@
 // Public contact details of Al-Alamia. Edit here only: the footer, solution pages and payment card all read from this file.
 export const CONTACT = {
-  whatsapp: "0106200279", // Egyptian mobile, 11 digits (01XXXXXXXXX). Hidden everywhere until it is a valid number.
+  whatsapp: "01062002729", // Egyptian mobile, 11 digits (01XXXXXXXXX). Hidden everywhere until it is a valid number.
   email: "alalamia.platform@gmail.com",
   facebook: "https://www.facebook.com/share/1AJPXKAxz5/",
   instagram: "https://www.instagram.com/al.alamiaa",

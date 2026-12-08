@@ -173,6 +173,18 @@ export const arMore: Record<string, string> = {
   "Send the receipt on WhatsApp": "ابعت الإيصال على واتساب", "Send the receipt by email": "ابعت الإيصال بالإيميل",
   "Meetings run on Google Meet or Zoom. We send you the link once the time is confirmed.": "الاجتماعات بتتم على Google Meet أو Zoom. هنبعتلك اللينك بعد تأكيد الموعد.",
   "Monthly maintenance (EGP)": "الصيانة الشهرية (جنيه)", "Hosting, support and small edits. 0 means none.": "استضافة ودعم وتعديلات صغيرة. صفر يعني مفيش.", "Catalogue group": "قسم الكتالوج",
+  "Ready systems for your business": "أنظمة جاهزة لنشاطك", "Take your business online, ": "وصّل نشاطك للإنترنت ", "the easy way.": "بأسهل طريقة.",
+  "A ready online store, a digital menu, a cashier for your restaurant, a website or an app. Pick what you need, see it, and we set it up and look after it.": "متجر إلكتروني جاهز، منيو رقمي، كاشير لمطعمك، موقع أو تطبيق. اختر اللي محتاجه وشوفه، واحنا نركّبه ونتابعه معاك.",
+  "Choose what you need": "اختر اللي محتاجه", "Create an account": "إنشاء حساب", "How it works": "إزاي بنشتغل",
+  "Pick a ready system for your shop, restaurant or café, or describe something different.": "اختر نظاماً جاهزاً لمحلك أو مطعمك أو كافيهك، أو اوصف حاجة مختلفة.",
+  "See it first": "شوفه الأول", "Open the live examples and the demo. If it suits you, order it as it is.": "افتح الأمثلة الحية والعرض التجريبي. لو يناسبك اطلبه زي ما هو.",
+  "Want changes? Book a meeting": "عايز تعديلات؟ احجز اجتماع", "We meet on Google Meet or Zoom and agree the changes and the price together.": "بنتقابل على Google Meet أو Zoom ونتفق على التعديلات والسعر مع بعض.",
+  "We set it up and look after it": "بنركّبه ونتابعه", "Pay with Instapay or Vodafone Cash. Monthly maintenance covers hosting, support and small edits.": "الدفع بإنستاباي أو فودافون كاش. والصيانة الشهرية تشمل الاستضافة والدعم والتعديلات الصغيرة.",
+  "Need customers too?": "عايز عملاء كمان؟", "Add a marketing package and we manage your pages on the platforms you choose.": "أضف باقة تسويق وإحنا ندير صفحاتك على المنصات اللي تختارها.", "Create a client account": "إنشاء حساب عميل",
+  "Tap one, or write your own.": "اضغط على واحد، أو اكتب نشاطك.", "Restaurant": "مطعم", "Café": "كافيه", "Clothing store": "محل ملابس", "Pharmacy": "صيدلية", "Supermarket": "سوبر ماركت", "Clinic": "عيادة", "Company": "شركة", "Other": "أخرى",
+  "So we can recommend the solution that fits your business.": "عشان نرشحلك الحل المناسب لنشاطك.",
+  "Tell us about your business": "حكيلنا عن نشاطك", "Your business name, number of branches, anything we should know.": "اسم نشاطك، عدد الفروع، وأي حاجة نعرفها.", "What kind of work do you need?": "إيه نوع الشغل اللي محتاجه؟",
+  "Marketing": "التسويق",
 };
 
 export const ar: Record<string, string> = { ...base, ...arMore };

@@ -7,15 +7,22 @@ import { fmtDate, fmtMoney, projectStatus } from "../../ui/format";
 import { IFolder, IPlus } from "../../ui/Icons";
 import { tr } from "../../i18n";
 
+const BUSINESS_TYPES = ["Restaurant", "Café", "Clothing store", "Pharmacy", "Supermarket", "Clinic", "Company", "Other"];
+
 function ProfileSetup({ onDone }: { onDone: () => void }) {
   const [f, setF] = useState({ businessName: "", businessType: "", websiteUrl: "" });
   const a = useAction();
   const submit = (e: FormEvent) => { e.preventDefault(); a.run(async () => { await api.post("/api/client-profile", { businessName: f.businessName.trim(), businessType: f.businessType.trim(), websiteUrl: f.websiteUrl.trim() || null }); onDone(); }); };
   return (
     <form className="card stack" onSubmit={submit} style={{ maxWidth: 560 }}>
-      <div><h2>Tell us about your business</h2><p className="muted">We use this to match the right freelancers to your projects.</p></div>
+      <div><h2>Tell us about your business</h2><p className="muted">So we can recommend the solution that fits your business.</p></div>
       <Field id="bn" label={tr("Business name")}><input id="bn" className="input" required maxLength={150} value={f.businessName} onChange={(e) => setF({ ...f, businessName: e.target.value })} /></Field>
-      <Field id="bt" label={tr("Business type")} hint={tr("For example: restaurant, clinic, fashion store.")}><input id="bt" className="input" required maxLength={100} value={f.businessType} onChange={(e) => setF({ ...f, businessType: e.target.value })} /></Field>
+      <Field id="bt" label={tr("Business type")} hint={tr("Tap one, or write your own.")}>
+        <div className="stack sm">
+          <div className="chips" role="group" aria-label={tr("Business type")}>{BUSINESS_TYPES.map((t) => <button key={t} type="button" className={`chip${f.businessType === t ? " on" : ""}`} aria-pressed={f.businessType === t} onClick={() => setF({ ...f, businessType: t })}>{tr(t)}</button>)}</div>
+          <input id="bt" className="input" required maxLength={100} value={f.businessType} placeholder={tr("For example: restaurant, clinic, fashion store.")} onChange={(e) => setF({ ...f, businessType: e.target.value })} />
+        </div>
+      </Field>
       <Field id="wu" label={tr("Website or page (optional)")}><input id="wu" className="input" type="url" maxLength={300} placeholder="https://" value={f.websiteUrl} onChange={(e) => setF({ ...f, websiteUrl: e.target.value })} /></Field>
       <ErrorBox error={a.error} />
       <button className="btn gold" disabled={a.busy || !f.businessName || !f.businessType}>Save and continue</button>

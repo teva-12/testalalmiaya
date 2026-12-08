@@ -284,3 +284,19 @@ html[lang="ar"] .nav .group, html[lang="ar"] .pillbadge { letter-spacing: 0; tex
 .pay-methods { display: flex; flex-wrap: wrap; gap: .5rem; }
 .pay-chip { padding: .35rem .75rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-weight: 600; font-size: .85rem; }
 .includes { margin: 0; padding-inline-start: 1.1rem; display: grid; gap: .2rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip { padding: .5rem .9rem; min-height: 40px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface); cursor: pointer; font-weight: 600; font-size: .9rem; }
+.chip:hover { background: var(--surface-2); }
+.chip.on { border-color: var(--navy); background: var(--navy); color: #fff; }
+
+/* ---- Phone: the client's main sections as a bottom bar, within thumb reach */
+.bottom-nav { display: none; }
+@media (max-width: 899px) {
+  .has-bottom-nav .appbar .tabs-nav { display: none; }
+  .has-bottom-nav .content { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .bottom-nav { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; inset-inline: 0; bottom: 0; z-index: 30; background: var(--surface); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -4px 16px rgba(24,28,51,.06); }
+  .bottom-nav a { display: grid; place-items: center; align-content: center; gap: 2px; min-height: 58px; padding: .4rem .2rem; color: var(--text-2); text-decoration: none; font-size: .72rem; font-weight: 600; }
+  .bottom-nav a svg { width: 22px; height: 22px; }
+  .bottom-nav a.active { color: var(--navy); }
+  .bottom-nav a.active svg { color: var(--gold-deep, var(--navy)); }
+}
