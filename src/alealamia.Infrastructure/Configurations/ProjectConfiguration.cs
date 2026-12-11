@@ -15,6 +15,7 @@ public class ProjectConfiguration : IEntityTypeConfiguration<Project>
         b.Property(x => x.HasCustomization).IsRequired();
         b.Property(x => x.Status).IsRequired().HasConversion<int>();
         b.Property(x => x.FinalPrice).HasPrecision(18, 2);
+        b.Property(x => x.PaidAmount).HasPrecision(18, 2).HasDefaultValue(0m);
         b.Property(x => x.Currency).IsRequired().HasColumnType("char(3)");
         b.Property(x => x.CreatedAt).IsRequired().HasColumnType("datetime2");
         b.Property(x => x.UpdatedAt).HasColumnType("datetime2");

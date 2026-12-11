@@ -10,6 +10,7 @@ public class Meeting
     public DateTime ProposedAt { get; set; }
     public MeetingStatus Status { get; set; } = MeetingStatus.Pending;
     public string? AdminNotes { get; set; }
+    public string? MeetingUrl { get; set; }
     public string? ReviewedByUserId { get; set; }
     public DateTime? ReviewedAt { get; set; }
     public DateTime CreatedAt { get; set; }

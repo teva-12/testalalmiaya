@@ -11,6 +11,8 @@ public class Project
     public bool HasCustomization { get; set; }
     public ProjectStatus Status { get; set; } = ProjectStatus.Pending;
     public decimal? FinalPrice { get; set; }
+    /// <summary>What the client has paid so far (confirmed by the admin after the WhatsApp receipt).</summary>
+    public decimal PaidAmount { get; set; }
     public string Currency { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }

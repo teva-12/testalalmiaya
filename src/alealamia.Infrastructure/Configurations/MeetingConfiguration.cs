@@ -14,6 +14,7 @@ public class MeetingConfiguration : IEntityTypeConfiguration<Meeting>
         b.Property(x => x.ProposedAt).IsRequired().HasColumnType("datetime2");
         b.Property(x => x.Status).IsRequired().HasConversion<int>();
         b.Property(x => x.AdminNotes).HasMaxLength(1000);
+        b.Property(x => x.MeetingUrl).HasMaxLength(500);
         b.Property(x => x.ReviewedByUserId).HasMaxLength(450);
         b.Property(x => x.ReviewedAt).HasColumnType("datetime2");
         b.Property(x => x.CreatedAt).IsRequired().HasColumnType("datetime2");

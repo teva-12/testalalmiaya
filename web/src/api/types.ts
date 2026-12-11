@@ -17,15 +17,15 @@ export const SubscriptionStatus = { Active: 0, Expired: 1, Cancelled: 2 } as con
 export const OfferStatus = { Pending: 0, Accepted: 1, Declined: 2, Expired: 3, Closed: 4 } as const;
 export const ApprovalStatus = { Pending: 0, Approved: 1, Rejected: 2 } as const;
 
-export interface Project { id: number; clientProfileId: number; title: string; description: string; hasCustomization: boolean; status: number; finalPrice: number | null; currency: string; createdAt: string; updatedAt: string | null }
+export interface Project { id: number; clientProfileId: number; title: string; description: string; hasCustomization: boolean; status: number; finalPrice: number | null; paidAmount?: number; currency: string; createdAt: string; updatedAt: string | null }
 export interface ProjectService { id: number; projectId: number; serviceId: number; serviceName: string; customizationDetails: string | null }
 export interface ProjectStatusHistory { id: number; oldStatus: number | null; newStatus: number; notes: string | null; changedAt: string }
 export interface ProjectDetails extends Project { services: ProjectService[]; statusHistory: ProjectStatusHistory[] }
 export interface Service { id: number; name: string; description: string; isActive: boolean }
 
-export interface Solution { id: number; slug: string; name: string; tagline: string; description: string; features: string[]; demoUrl: string | null; price: number; customizationPrice: number | null; serviceId: number | null; sortOrder: number; isActive: boolean }
+export interface Solution { id: number; slug: string; name: string; tagline: string; description: string; features: string[]; nameAr: string; taglineAr: string; descriptionAr: string; featuresAr: string[]; demoUrl: string | null; price: number; customizationPrice: number | null; monthlyFee: number; category: string; serviceId: number | null; sortOrder: number; isActive: boolean }
 
-export interface Meeting { id: number; projectId: number; clientProfileId: number; proposedAt: string; status: number; adminNotes: string | null; reviewedAt: string | null; createdAt: string }
+export interface Meeting { id: number; projectId: number; clientProfileId: number; proposedAt: string; status: number; adminNotes: string | null; meetingUrl?: string | null; reviewedAt: string | null; createdAt: string }
 
 export interface MarketingItem { id: number; marketingPackageId: number; name: string; description: string | null; defaultQuantity: number; isActive: boolean }
 export interface MarketingPackage { id: number; name: string; description: string | null; durationMonths: number; defaultPrice: number; pricePerPlatform: number; isActive: boolean; items: MarketingItem[] }

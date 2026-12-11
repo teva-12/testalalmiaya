@@ -1,6 +1,6 @@
 import { SiteFooter } from "../../ui/SiteFooter";
 import type { ReactNode } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api, ApiError } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import type { Solution } from "../../api/types";
@@ -10,6 +10,9 @@ import { hasDemo, SolutionDemo } from "./SolutionDemos";
 import { LangSwitch, tr } from "../../i18n";
 import { ExamplesGallery } from "../../ui/Examples";
 import { fmtMoney } from "../../ui/format";
+import { solutionText } from "../../ui/solutionText";
+import { categoryTitle, CategoryTiles, MAINTENANCE_INCLUDES } from "../../ui/Catalog";
+import { HelpBox } from "../../ui/Contact";
 
 function PublicPage({ children }: { children: ReactNode }) {
   const { user, role } = useAuth();
@@ -26,12 +29,17 @@ function PublicPage({ children }: { children: ReactNode }) {
 }
 
 export function PriceCard({ s }: { s: Solution }) {
-  if (s.price <= 0 && s.customizationPrice == null) return null;
+  if (s.price <= 0 && s.customizationPrice == null && s.monthlyFee <= 0) return null;
   return (
     <div className="price-card">
       {s.price > 0 && <div className="price-row"><span>{tr("Ready to use")}</span><strong>{fmtMoney(s.price)}</strong></div>}
       {s.customizationPrice != null && <div className="price-row"><span>{tr("Changes to fit your business")}</span><strong>+ {fmtMoney(s.customizationPrice)}</strong></div>}
       {s.price > 0 && s.customizationPrice != null && <div className="price-row total"><span>{tr("With changes")}</span><strong>{fmtMoney(s.price + s.customizationPrice)}</strong></div>}
+      {s.monthlyFee > 0 && (
+        <div className="stack sm" style={{ borderTop: "1px solid var(--border)", paddingTop: ".6rem" }}>
+          <div className="price-row"><span>{tr("Monthly maintenance")}</span><strong>{fmtMoney(s.monthlyFee)} / {tr("month")}</strong></div>
+          <ul className="includes small muted">{MAINTENANCE_INCLUDES.map((i) => <li key={i}>{tr(i)}</li>)}</ul>
+        </div>)}
       <p className="small muted" style={{ margin: 0 }}>{tr("If it already suits you, order it as it is. If you want changes, book a meeting and we agree the details together.")}</p>
     </div>
   );
@@ -39,19 +47,36 @@ export function PriceCard({ s }: { s: Solution }) {
 
 export function Solutions() {
   const list = useAsync(() => api.get<Solution[]>("/api/solutions"));
+  const [sp, setSp] = useSearchParams();
+  const cat = sp.get("c");
+  const pick = (k: string) => setSp(cat === k ? {} : { c: k }, { replace: true });
   return (
     <PublicPage>
-      <div><h1>{tr("Solutions for your business")}</h1>
-        <p className="muted" style={{ maxWidth: "70ch" }}>Ready-made systems for restaurants, cafés and shops. Open any solution, try the demo, then ask us for it.</p></div>
-      <Async state={list}>{(items) => items.length === 0
-        ? <Empty title={tr("No solutions yet")}>{tr("Please check back soon.")}</Empty>
-        : <div className="grid two">{items.map((s) => (
-          <div key={s.id} className="card stack">
-            <h3 style={{ margin: 0 }} className="break">{s.name}</h3>
-            <p className="muted break">{s.tagline}</p>
-            {s.price > 0 && <div className="price-line"><strong>{fmtMoney(s.price)}</strong><span className="small muted">{tr("ready to use")}</span></div>}
-            <Link className="btn gold" style={{ justifySelf: "start" }} to={`/solutions/${s.slug}`}>{tr("See the demo")}</Link>
-          </div>))}</div>}
+      <div><h1>{tr("What do you need?")}</h1>
+        <p className="muted" style={{ maxWidth: "70ch" }}>{tr("Choose what fits your business. Open any solution to see it, order it as it is, or ask us for changes.")}</p></div>
+      <Async state={list}>{(items) => {
+        const counts: Record<string, number> = {};
+        for (const s of items) counts[s.category] = (counts[s.category] ?? 0) + 1;
+        const shown = cat ? items.filter((s) => s.category === cat) : items;
+        return (
+          <div className="stack lg">
+            <CategoryTiles active={cat} onPick={pick} counts={counts} />
+            {shown.length === 0
+              ? <Empty title={tr("Nothing here yet")}>{tr("Tell us what you need and we will build it for you.")}</Empty>
+              : <div className="grid two">{shown.map((s) => (
+                <div key={s.id} className="card stack">
+                  <div><span className="badge">{categoryTitle(s.category)}</span><h3 style={{ margin: ".5rem 0 0" }} className="break">{solutionText(s).name}</h3></div>
+                  <p className="muted break">{solutionText(s).tagline}</p>
+                  {s.price > 0 && <div className="price-line"><strong>{fmtMoney(s.price)}</strong>{s.monthlyFee > 0 && <span className="small muted">+ {fmtMoney(s.monthlyFee)} / {tr("month")}</span>}</div>}
+                  <Link className="btn gold" style={{ justifySelf: "start" }} to={`/solutions/${s.slug}`}>{tr("See details")}</Link>
+                </div>))}</div>}
+            <div className="card stack">
+              <h3 style={{ margin: 0 }}>{tr("Need something different?")}</h3>
+              <p className="muted" style={{ margin: 0 }}>{tr("Describe it in your own words. We reply with a price and a plan.")}</p>
+              <Link className="btn ghost" style={{ justifySelf: "start" }} to={`/register?role=Client&next=${encodeURIComponent("/app/client/new?custom=1")}`}>{tr("Describe what you need")}</Link>
+            </div>
+          </div>);
+      }}
       </Async>
       <ExamplesGallery />
     </PublicPage>
@@ -71,21 +96,22 @@ export function SolutionPage() {
           const target = `/app/client/new?solution=${encodeURIComponent(s.slug)}`;
           return (
             <div className="stack lg">
-              <div><h1 className="break">{s.name}</h1><p className="lead muted break">{s.tagline}</p></div>
+              <div><h1 className="break">{solutionText(s).name}</h1><p className="lead muted break">{solutionText(s).tagline}</p></div>
               <div className="grid two">
                 <div className="stack">
                   {hasDemo(s.slug) ? <SolutionDemo slug={s.slug} /> : <div className="card"><p className="muted">{tr("A live demo for this solution is coming soon.")}</p></div>}
                   <p className="muted small">{tr("This is an interactive preview. Nothing you do here is saved.")}</p>
                 </div>
                 <div className="card stack sol-info">
-                  <p className="break" style={{ whiteSpace: "pre-line" }}>{s.description}</p>
-                  {s.features.length > 0 && <ul className="stack sm" style={{ paddingInlineStart: "1.2rem", margin: 0 }}>{s.features.map((f) => <li key={f} className="break">{f}</li>)}</ul>}
+                  <p className="break" style={{ whiteSpace: "pre-line" }}>{solutionText(s).description}</p>
+                  {solutionText(s).features.length > 0 && <ul className="stack sm" style={{ paddingInlineStart: "1.2rem", margin: 0 }}>{solutionText(s).features.map((f) => <li key={f} className="break">{f}</li>)}</ul>}
                   <PriceCard s={s} />
                   {role === "Client"
                     ? <div className="stack sm"><Link className="btn gold" to={target}>{tr("Order it as it is")}</Link><Link className="btn ghost" to={`${target}&customize=1`}>{tr("I want changes. Book a meeting")}</Link></div>
                     : user
                       ? <p className="muted small">{tr("Sign in with a business account to request this solution.")}</p>
                       : <div className="stack sm"><Link className="btn gold" to={`/register?role=Client&next=${encodeURIComponent(target)}`}>{tr("Order it as it is")}</Link><Link className="btn ghost" to={`/register?role=Client&next=${encodeURIComponent(`${target}&customize=1`)}`}>{tr("I want changes. Book a meeting")}</Link></div>}
+                  <HelpBox message={`Hello Al-Alamia, I have a question about: ${solutionText(s).name}`} />
                   {!user && <p className="muted small">{tr("Already registered?")} <Link to={`/login?next=${encodeURIComponent(target)}`}>{tr("Sign in")}</Link></p>}
                 </div>
               </div>

@@ -5,9 +5,11 @@ import { intParam } from "../../api/safe";
 import type { MarketingPackage, Meeting, ProjectDetails as PD, Subscription } from "../../api/types";
 import { SubscriptionStatus } from "../../api/types";
 import { Async, Badge, ErrorBox, Field, Modal, PageHead, useAction, useAsync } from "../../ui/Components";
+import { CONTACT, waLink } from "../../config/contact";
 import { isPerPlatform, PlatformPicker, PlatformRow, packageTotal } from "../../ui/Social";
 import { fmtDate, fmtDateTime, fmtMoney, meetingStatus, projectStatus, subscriptionStatus } from "../../ui/format";
 import { useToast } from "../../ui/toast";
+import { safeHttpUrl } from "../../api/safe";
 import { tr } from "../../i18n";
 
 export default function ProjectDetails() {
@@ -34,11 +36,12 @@ function Inner({ id }: { id: number }) {
             <div><span className="muted small">{tr("Price")}</span><div><strong style={{ fontSize: "1.3rem" }}>{fmtMoney(d.finalPrice, d.currency)}</strong></div>{d.finalPrice === null && <span className="hint">Set after our team reviews the request.</span>}</div></div>
           <div className="card"><h3>{tr("Services")}</h3>{d.services.length === 0 ? <p className="muted">{tr("None")}</p> : <ul style={{ paddingInlineStart: "1.1rem", margin: 0 }}>{d.services.map((s) => <li key={s.id}><strong>{s.serviceName}</strong>{s.customizationDetails && <div className="muted small break">{s.customizationDetails}</div>}</li>)}</ul>}</div>
         </div>
+        {(d.status === 2 || d.status === 3) && <PaymentCard id={d.id} title={d.title} price={d.finalPrice} paid={d.paidAmount ?? 0} currency={d.currency} />}
         <div className="grid two" style={{ marginTop: "1rem" }}>
           <div className="card"><h3>{tr("Progress")}</h3><ul className="timeline">{[...d.statusHistory].reverse().map((h) => <li key={h.id}><Badge label={projectStatus(h.newStatus)} /> <span className="muted small">{fmtDateTime(h.changedAt)}</span>{h.notes && <div className="small break">{h.notes}</div>}</li>)}</ul></div>
           <div className="card stack">
             <div className="row between"><h3 style={{ margin: 0 }}>{tr("Meetings")}</h3><button className="btn sm" onClick={() => setMeet(true)}>{tr("Request a meeting")}</button></div>
-            <Async state={meetings}>{(all) => { const mine = all.filter((m) => m.projectId === id); return mine.length === 0 ? <p className="muted">No meetings yet.</p> : <ul className="stack sm" style={{ listStyle: "none", padding: 0, margin: 0 }}>{mine.map((m) => <li key={m.id} className="row between"><span>{fmtDateTime(m.proposedAt)}</span><Badge label={meetingStatus(m.status)} />{m.adminNotes && <span className="small muted break" style={{ flexBasis: "100%" }}>“{m.adminNotes}”</span>}</li>)}</ul>; }}</Async>
+            <Async state={meetings}>{(all) => { const mine = all.filter((m) => m.projectId === id); return mine.length === 0 ? <p className="muted">No meetings yet.</p> : <ul className="stack sm" style={{ listStyle: "none", padding: 0, margin: 0 }}>{mine.map((m) => <li key={m.id} className="row between"><span>{fmtDateTime(m.proposedAt)}</span><Badge label={meetingStatus(m.status)} />{safeHttpUrl(m.meetingUrl) && <a className="btn gold sm" href={safeHttpUrl(m.meetingUrl)!} target="_blank" rel="noreferrer">{tr("Join the meeting")}</a>}{m.adminNotes && <span className="small muted break" style={{ flexBasis: "100%" }}>“{m.adminNotes}”</span>}</li>)}</ul>; }}</Async>
           </div>
         </div>
         <div className="card stack" style={{ marginTop: "1rem" }}>
@@ -79,12 +82,33 @@ export function BuyModal({ projectId, packageId, onClose, onDone }: { projectId:
   );
 }
 
+/** How to pay. Payment is confirmed on WhatsApp, outside the site, so the card gives the client the exact message to send. */
+function PaymentCard({ id, title, price, paid, currency }: { id: number; title: string; price: number | null; paid: number; currency: string }) {
+  const full = price !== null && paid >= price; const left = price !== null ? Math.max(0, price - paid) : null;
+  const wa = waLink(`Hello Al-Alamia, payment for project #${id} (${title})${price !== null ? `, ${price} ${currency}` : ""}. Receipt attached.`);
+  return (
+    <div className="card stack" style={{ marginTop: "1rem" }}>
+      <div className="row between"><h3 style={{ margin: 0 }}>{tr("How to pay")}</h3><Badge label={full ? { text: "Paid", tone: "ok" } : paid > 0 ? { text: "Partly paid", tone: "warn" } : { text: "Not paid yet", tone: "" }} /></div>
+      {price !== null && <div className="stack sm"><div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={price} aria-valuenow={paid}><span style={{ width: `${Math.min(100, (paid / price) * 100)}%` }} /></div><span className="small muted">{tr("Received")} {fmtMoney(paid, currency)} · {tr("Remaining")} {fmtMoney(left, currency)}</span></div>}
+      <div className="pay-methods"><span className="pay-chip">Instapay</span><span className="pay-chip">{tr("Vodafone Cash")}</span></div>
+      <ol className="includes small">
+        <li>{tr("The team tells you the amount and how it is split for this project.")}</li>
+        <li>{tr("Transfer with Instapay or Vodafone Cash.")}</li>
+        <li>{tr("Send the receipt on WhatsApp with your project number #{id}.", { id })}</li>
+      </ol>
+      {wa ? <a className="btn gold" style={{ justifySelf: "start" }} href={wa} target="_blank" rel="noopener noreferrer">{tr("Send the receipt on WhatsApp")}</a>
+          : <a className="btn gold" style={{ justifySelf: "start" }} href={`mailto:${CONTACT.email}?subject=${encodeURIComponent(`Payment for project #${id}`)}`}>{tr("Send the receipt by email")}</a>}
+    </div>
+  );
+}
+
 export function MeetingModal({ projectId, onClose, onDone }: { projectId: number; onClose: () => void; onDone: () => void }) {
   const [when, setWhen] = useState(""); const a = useAction(); const toast = useToast();
   const min = new Date(Date.now() + 3600_000).toISOString().slice(0, 16);
   return (
     <Modal title={tr("Request a meeting")} onClose={onClose}>
       <div className="stack">
+        <p className="muted small" style={{ margin: 0 }}>{tr("Meetings run on Google Meet or Zoom. We send you the link once the time is confirmed.")}</p>
         <div className="field"><label htmlFor="when">Preferred date and time</label><input id="when" className="input" type="datetime-local" min={min} value={when} onChange={(e) => setWhen(e.target.value)} /></div>
         <ErrorBox error={a.error} />
         <button className="btn gold" disabled={!when || a.busy} onClick={() => a.run(async () => { await api.post("/api/meetings", { projectId, proposedAt: new Date(when).toISOString() }); toast("Meeting requested. We will confirm shortly."); onDone(); })}>Send request</button>

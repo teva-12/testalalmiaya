@@ -61,6 +61,7 @@ public class ReviewMeetingRequest
 {
     public MeetingStatus Status { get; set; }
     public string? AdminNotes { get; set; }
+    public string? MeetingUrl { get; set; }
 }
 
 /// <summary>The admin accepts or rejects a proposed meeting.</summary>
@@ -102,13 +103,14 @@ public class AdminMeetingsController : ControllerBase
             MeetingId = id,
             Status = request.Status,
             AdminNotes = request.AdminNotes,
+            MeetingUrl = request.MeetingUrl,
             ReviewedByUserId = User.GetUserId()
         });
 
         await _userNotifier.NotifyClientAsync(meeting.ClientProfileId,
             meeting.Status == MeetingStatus.Accepted ? "Your meeting was accepted" : "Your meeting request was declined",
             meeting.Status == MeetingStatus.Accepted
-                ? $"The meeting on {meeting.ProposedAt:yyyy-MM-dd HH:mm} UTC is confirmed."
+                ? $"The meeting on {meeting.ProposedAt:yyyy-MM-dd HH:mm} UTC is confirmed." + (meeting.MeetingUrl is null ? "" : " Join link: " + meeting.MeetingUrl)
                 : "Please propose another time from the Meetings page.",
             NotificationType.ProjectUpdate);
 

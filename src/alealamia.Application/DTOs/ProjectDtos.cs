@@ -12,6 +12,7 @@ namespace alealamia.Application.DTOs.Projects
         public bool HasCustomization { get; set; }
         public ProjectStatus Status { get; set; }
         public decimal? FinalPrice { get; set; }  
+        public decimal PaidAmount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
@@ -53,6 +54,13 @@ namespace alealamia.Application.DTOs.Projects
         [StringLength(500)]
         public string? Notes { get; set; }
         public string ChangedByUserId { get; set; } = string.Empty;
+    }
+
+    public class SetProjectPaymentDto
+    {
+        /// <summary>Total received so far, not the latest instalment.</summary>
+        [Range(typeof(decimal), "0", "1000000000")]
+        public decimal PaidAmount { get; set; }
     }
 
     public class ProjectStatusHistoryDto

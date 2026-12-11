@@ -11,6 +11,7 @@ namespace alealamia.Application.DTOs.Meetings
         public DateTime ProposedAt { get; set; }
         public MeetingStatus Status { get; set; }
         public string? AdminNotes { get; set; }
+        public string? MeetingUrl { get; set; }
         public string? ReviewedByUserId { get; set; }
         public DateTime? ReviewedAt { get; set; }
         public DateTime CreatedAt { get; set; }
@@ -29,6 +30,8 @@ namespace alealamia.Application.DTOs.Meetings
         public MeetingStatus Status { get; set; }   
         [StringLength(1000)]
         public string? AdminNotes { get; set; }
+        [StringLength(500)]
+        public string? MeetingUrl { get; set; }
         public string ReviewedByUserId { get; set; } = string.Empty;
     }
 

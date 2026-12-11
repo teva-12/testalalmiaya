@@ -64,8 +64,13 @@ namespace alealamia.Application.Services
             if (meeting.Status != MeetingStatus.Pending)
                 throw new InvalidOperationException("This meeting has already been reviewed.");
 
+            var url = string.IsNullOrWhiteSpace(dto.MeetingUrl) ? null : dto.MeetingUrl.Trim();
+            if (url is not null && (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps))
+                throw new ArgumentException("The meeting link must be a valid https link (Google Meet or Zoom).");
+
             meeting.Status = dto.Status;
             meeting.AdminNotes = dto.AdminNotes;
+            meeting.MeetingUrl = dto.Status == MeetingStatus.Accepted ? url : null;
             meeting.ReviewedByUserId = dto.ReviewedByUserId;
             meeting.ReviewedAt = DateTime.UtcNow;
 
@@ -106,6 +111,7 @@ namespace alealamia.Application.Services
             ProposedAt = m.ProposedAt,
             Status = m.Status,
             AdminNotes = m.AdminNotes,
+            MeetingUrl = m.MeetingUrl,
             ReviewedByUserId = m.ReviewedByUserId,
             ReviewedAt = m.ReviewedAt,
             CreatedAt = m.CreatedAt

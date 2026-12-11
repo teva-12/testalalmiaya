@@ -201,6 +201,7 @@ namespace alealamia.Application.Services
             HasCustomization = p.HasCustomization,
             Status = p.Status,
             FinalPrice = p.FinalPrice,
+            PaidAmount = p.PaidAmount,
             Currency = p.Currency,
             CreatedAt = p.CreatedAt,
             UpdatedAt = p.UpdatedAt
@@ -215,6 +216,7 @@ namespace alealamia.Application.Services
             HasCustomization = p.HasCustomization,
             Status = p.Status,
             FinalPrice = p.FinalPrice,
+            PaidAmount = p.PaidAmount,
             Currency = p.Currency,
             CreatedAt = p.CreatedAt,
             UpdatedAt = p.UpdatedAt,
