@@ -70,7 +70,7 @@ export const arMore: Record<string, string> = {
   "Signing in…": "جارٍ تسجيل الدخول…", "Sending…": "جارٍ الإرسال…", "Saving…": "جارٍ الحفظ…", "Creating…": "جارٍ الإنشاء…",
   "We take your store, restaurant or café online and, at the same time, open real opportunities for talented freelancers.": "نأخذ متجرك أو مطعمك أو مقهاك إلى الإنترنت، وفي الوقت نفسه نفتح فرصًا حقيقية للمستقلين الموهوبين.",
   "Nobody is waiting": "لا أحد في الانتظار", "Months": "الأشهر", "Price (EGP)": "السعر (ج.م)", "Item": "البند", "e.g. Social posts": "مثال: منشورات سوشيال", "Quantity": "الكمية",
-  "Meeting request": "طلب اجتماع", "Note to the client": "ملاحظة للعميل", "Projects awaiting review": "مشاريع بانتظار المراجعة", "Freelancers to approve": "مستقلون بانتظار الموافقة",
+  "Meeting request": "طلب اجتماع", "Note to the client": "ملاحظة للعميل", "Meeting link (Google Meet or Zoom)": "رابط الاجتماع (Google Meet أو Zoom)", "Join the meeting": "انضم للاجتماع", "Before you accept": "قبل أن تقبل", "Deliver on time and to the agreed quality.": "سلّم في الموعد وبالجودة المتفق عليها.", "Submit only work you have the right to use.": "سلّم فقط أعمالاً يحق لك استخدامها.", "Keep the client's information confidential.": "حافظ على سرية بيانات العميل.", "The reward is the amount shown here. Withdrawing later blocks new offers for a week.": "المكافأة هي المبلغ الظاهر هنا. الانسحاب لاحقاً يوقف العروض الجديدة أسبوعاً.", "I have read and accept Al-Alamia's": "قرأت وأوافق على", "Accept the task": "قبول المهمة", "Due": "الموعد", "Payment": "الدفع", "Save payment": "حفظ الدفعة", "Paid": "مدفوع", "Partly paid": "مدفوع جزئياً", "Not paid yet": "لم يُدفع بعد", "Received": "المستلم", "Payment recorded.": "تم تسجيل الدفعة.", "Enter the total received, not the last instalment.": "اكتب إجمالي ما استلمناه حتى الآن وليس آخر دفعة.", "Paste the Google Meet or Zoom link (it must start with https://).": "ألصق رابط Google Meet أو Zoom (يبدأ بـ https://).", "Projects awaiting review": "مشاريع بانتظار المراجعة", "Freelancers to approve": "مستقلون بانتظار الموافقة",
   "Deliveries to review": "تسليمات للمراجعة", "Meeting requests": "طلبات الاجتماعات", "Open support tickets": "تذاكر دعم مفتوحة", "Note (optional)": "ملاحظة (اختياري)",
   "Decision": "القرار", "Feedback for the freelancer": "ملاحظات للمستقل", "New deadline": "الموعد الجديد", "One-line pitch": "وصف في سطر", "Features": "المميزات",
   "One per line, up to 20.": "بند في كل سطر، حتى 20.", "Service a client orders": "الخدمة التي يطلبها العميل", "Requesting the solution creates a project for this service.": "طلب الحل ينشئ مشروعًا لهذه الخدمة.",
@@ -185,6 +185,7 @@ export const arMore: Record<string, string> = {
   "So we can recommend the solution that fits your business.": "عشان نرشحلك الحل المناسب لنشاطك.",
   "Tell us about your business": "حكيلنا عن نشاطك", "Your business name, number of branches, anything we should know.": "اسم نشاطك، عدد الفروع، وأي حاجة نعرفها.", "What kind of work do you need?": "إيه نوع الشغل اللي محتاجه؟",
   "Marketing": "التسويق",
+  "Arabic version (shown when the visitor uses Arabic)": "النسخة العربية (تظهر لمن يستخدم العربية)", "One per line, same order as the English ones.": "واحدة في كل سطر، بنفس ترتيب الإنجليزية.",
 };
 
 export const ar: Record<string, string> = { ...base, ...arMore };

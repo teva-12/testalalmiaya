@@ -294,9 +294,31 @@ html[lang="ar"] .nav .group, html[lang="ar"] .pillbadge { letter-spacing: 0; tex
 @media (max-width: 899px) {
   .has-bottom-nav .appbar .tabs-nav { display: none; }
   .has-bottom-nav .content { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .bottom-nav { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; inset-inline: 0; bottom: 0; z-index: 30; background: var(--surface); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -4px 16px rgba(24,28,51,.06); }
+  .bottom-nav { display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); position: fixed; inset-inline: 0; bottom: 0; z-index: 30; background: var(--surface); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -4px 16px rgba(24,28,51,.06); }
   .bottom-nav a { display: grid; place-items: center; align-content: center; gap: 2px; min-height: 58px; padding: .4rem .2rem; color: var(--text-2); text-decoration: none; font-size: .72rem; font-weight: 600; }
   .bottom-nav a svg { width: 22px; height: 22px; }
   .bottom-nav a.active { color: var(--navy); }
   .bottom-nav a.active svg { color: var(--gold-deep, var(--navy)); }
+}
+
+/* payment progress */
+.meter{height:8px;border-radius:999px;background:var(--line,#e5e7eb);overflow:hidden}
+.meter>span{display:block;height:100%;border-radius:inherit;background:var(--gold,#c9a227);transition:width .3s}
+
+/* phone comfort */
+@media (max-width: 640px) {
+  .bottom-nav a { font-size: .66rem; padding-inline: .1rem; }
+  .bottom-nav a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .appbar { gap: .5rem; padding-block: .5rem; }
+  .grid:has(> .card.stat) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+  .card.stat { padding: .85rem; }
+  .card.stat .v { font-size: 1.35rem; }
+}
+@media (max-width: 640px) {
+  .appbar { flex-wrap: nowrap; padding-inline: .75rem; }
+  .appbar .logo { min-width: 0; flex: 0 1 auto; }
+  .appbar .logo-text small { display: none; }
+  .appbar-actions { gap: .35rem; flex: 0 0 auto; }
+  .appbar-actions .icon-btn, .appbar-actions .avatar { width: 40px; height: 40px; }
+  .grid.kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
 }

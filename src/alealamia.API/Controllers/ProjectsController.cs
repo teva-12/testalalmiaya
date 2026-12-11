@@ -143,6 +143,22 @@ public class AdminProjectsController : ControllerBase
         return Ok(project);
     }
 
+    /// <summary>Records how much the client has paid in total (after the receipt is confirmed on WhatsApp).</summary>
+    [HttpPatch("{id:int}/payment")]
+    public async Task<ActionResult<ProjectDto>> SetPayment(int id, [FromBody] SetProjectPaymentDto dto)
+    {
+        var project = await _statuses.SetPaymentAsync(id, dto);
+
+        await _userNotifier.NotifyClientAsync(project.ClientProfileId,
+            "Payment update",
+            project.PaidAmount >= project.FinalPrice
+                ? $"We received the full payment for \"{project.Title}\". Thank you!"
+                : $"We recorded {project.PaidAmount:0.##} of {project.FinalPrice:0.##} {project.Currency} for \"{project.Title}\".",
+            NotificationType.ProjectUpdate);
+
+        return Ok(project);
+    }
+
     private static string DescribeStatus(ProjectDto project) => project.Status switch
     {
         ProjectStatus.UnderReview => $"\"{project.Title}\" is now under review by our team.",

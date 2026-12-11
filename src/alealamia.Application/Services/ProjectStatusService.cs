@@ -85,6 +85,39 @@ namespace alealamia.Application.Services
                 HasCustomization = project.HasCustomization,
                 Status = project.Status,
                 FinalPrice = project.FinalPrice,
+                PaidAmount = project.PaidAmount,
+                Currency = project.Currency,
+                CreatedAt = project.CreatedAt,
+                UpdatedAt = project.UpdatedAt
+            };
+        }
+
+        public async Task<ProjectDto> SetPaymentAsync(int projectId, SetProjectPaymentDto dto)
+        {
+            var project = await _projectRepository.GetByIdAsync(projectId)
+                ?? throw new KeyNotFoundException($"Project {projectId} was not found.");
+
+            if (project.FinalPrice is null)
+                throw new InvalidOperationException("Set the project price before recording a payment.");
+
+            if (dto.PaidAmount < 0 || dto.PaidAmount > project.FinalPrice)
+                throw new ArgumentException("The paid amount must be between 0 and the project price.");
+
+            project.PaidAmount = dto.PaidAmount;
+            project.UpdatedAt = DateTime.UtcNow;
+            _projectRepository.Update(project);
+            await _unitOfWork.CompleteAsync();
+
+            return new ProjectDto
+            {
+                Id = project.Id,
+                ClientProfileId = project.ClientProfileId,
+                Title = project.Title,
+                Description = project.Description,
+                HasCustomization = project.HasCustomization,
+                Status = project.Status,
+                FinalPrice = project.FinalPrice,
+                PaidAmount = project.PaidAmount,
                 Currency = project.Currency,
                 CreatedAt = project.CreatedAt,
                 UpdatedAt = project.UpdatedAt

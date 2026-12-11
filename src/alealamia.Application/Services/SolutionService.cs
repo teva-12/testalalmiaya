@@ -44,7 +44,7 @@ namespace alealamia.Application.Services
 
         public async Task<SolutionDto> CreateAsync(SaveSolutionDto dto)
         {
-            var slug = Normalize(dto, out var features, out var demoUrl, out var category);
+            var slug = Normalize(dto, out var features, out var demoUrl, out var category, out var featuresAr);
             await EnsureSlugIsFreeAsync(slug, exceptId: null);
             await EnsureServiceExistsAsync(dto.ServiceId);
 
@@ -55,6 +55,10 @@ namespace alealamia.Application.Services
                 Tagline = dto.Tagline.Trim(),
                 Description = dto.Description.Trim(),
                 Features = string.Join("\n", features),
+                NameAr = (dto.NameAr ?? string.Empty).Trim(),
+                TaglineAr = (dto.TaglineAr ?? string.Empty).Trim(),
+                DescriptionAr = (dto.DescriptionAr ?? string.Empty).Trim(),
+                FeaturesAr = string.Join("\n", featuresAr),
                 DemoUrl = demoUrl,
                 Price = dto.Price,
                 CustomizationPrice = dto.CustomizationPrice,
@@ -77,7 +81,7 @@ namespace alealamia.Application.Services
             var solution = await Solutions.GetByIdAsync(id)
                 ?? throw new KeyNotFoundException($"Solution {id} was not found.");
 
-            var slug = Normalize(dto, out var features, out var demoUrl, out var category);
+            var slug = Normalize(dto, out var features, out var demoUrl, out var category, out var featuresAr);
             await EnsureSlugIsFreeAsync(slug, exceptId: id);
             await EnsureServiceExistsAsync(dto.ServiceId);
 
@@ -86,6 +90,10 @@ namespace alealamia.Application.Services
             solution.Tagline = dto.Tagline.Trim();
             solution.Description = dto.Description.Trim();
             solution.Features = string.Join("\n", features);
+            solution.NameAr = (dto.NameAr ?? string.Empty).Trim();
+            solution.TaglineAr = (dto.TaglineAr ?? string.Empty).Trim();
+            solution.DescriptionAr = (dto.DescriptionAr ?? string.Empty).Trim();
+            solution.FeaturesAr = string.Join("\n", featuresAr);
             solution.DemoUrl = demoUrl;
             solution.Price = dto.Price;
             solution.CustomizationPrice = dto.CustomizationPrice;
@@ -114,7 +122,7 @@ namespace alealamia.Application.Services
             await _unitOfWork.CompleteAsync();
         }
 
-        private static string Normalize(SaveSolutionDto dto, out List<string> features, out string? demoUrl, out string category)
+        private static string Normalize(SaveSolutionDto dto, out List<string> features, out string? demoUrl, out string category, out List<string> featuresAr)
         {
             if (string.IsNullOrWhiteSpace(dto.Name))
                 throw new ArgumentException("The solution name is required.");
@@ -133,6 +141,14 @@ namespace alealamia.Application.Services
                 .ToList();
 
             if (features.Any(f => f.Length > 200 || f.Contains('\n')))
+                throw new ArgumentException("Each feature must be a single line of at most 200 characters.");
+
+            featuresAr = (dto.FeaturesAr ?? new List<string>())
+                .Select(f => (f ?? string.Empty).Trim())
+                .Where(f => f.Length > 0)
+                .ToList();
+
+            if (featuresAr.Any(f => f.Length > 200 || f.Contains('\n')))
                 throw new ArgumentException("Each feature must be a single line of at most 200 characters.");
 
             if (dto.Price < 0 || dto.CustomizationPrice < 0 || dto.MonthlyFee < 0)
@@ -179,6 +195,10 @@ namespace alealamia.Application.Services
             Tagline = s.Tagline,
             Description = s.Description,
             Features = s.Features.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList(),
+            NameAr = s.NameAr,
+            TaglineAr = s.TaglineAr,
+            DescriptionAr = s.DescriptionAr,
+            FeaturesAr = s.FeaturesAr.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList(),
             DemoUrl = s.DemoUrl,
             Price = s.Price,
             CustomizationPrice = s.CustomizationPrice,

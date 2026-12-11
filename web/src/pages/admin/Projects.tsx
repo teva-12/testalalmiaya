@@ -28,7 +28,9 @@ export default function Projects() {
 function Detail({ id, onClose, onChanged }: { id: number; onClose: () => void; onChanged: () => void }) {
   const d = useAsync(() => api.get<ProjectDetails>(`/api/admin/projects/${id}`), [id]);
   const [price, setPrice] = useState(""); const [notes, setNotes] = useState("");
+  const [paid, setPaid] = useState("");
   const a = useAction(); const toast = useToast();
+  const savePaid = () => a.run(async () => { await api.patch(`/api/admin/projects/${id}/payment`, { paidAmount: Number(paid) }); toast("Payment recorded."); setPaid(""); d.reload(); onChanged(); });
   const move = (to: number) => a.run(async () => {
     const body: Record<string, unknown> = { newStatus: to, notes: notes.trim() || null };
     if (to === ProjectStatus.PriceSet) body.finalPrice = Number(price);
@@ -42,6 +44,12 @@ function Detail({ id, onClose, onChanged }: { id: number; onClose: () => void; o
           <div><h3 className="break">{p.title}</h3><Badge label={projectStatus(p.status)} /></div>
           <p className="break" style={{ whiteSpace: "pre-wrap" }}>{p.description}</p>
           {p.services.length > 0 && <div className="row">{p.services.map((s) => <span key={s.id} className="badge">{s.serviceName}</span>)}</div>}
+          {p.finalPrice !== null && p.status !== ProjectStatus.Cancelled && <div className="stack card flat">
+            <div className="row between"><strong>{tr("Payment")}</strong><span className="small">{fmtMoney(p.paidAmount ?? 0, p.currency)} / {fmtMoney(p.finalPrice, p.currency)}</span></div>
+            <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={p.finalPrice} aria-valuenow={p.paidAmount ?? 0}><span style={{ width: `${Math.min(100, ((p.paidAmount ?? 0) / p.finalPrice) * 100)}%` }} /></div>
+            <Field id="pd" label={`Total received so far (${p.currency})`} hint="Enter the total received, not the last instalment."><input id="pd" className="input" type="number" inputMode="decimal" min={0} max={p.finalPrice} step="0.01" value={paid} onChange={(e) => setPaid(e.target.value)} /></Field>
+            <button className="btn sm" style={{ justifySelf: "start" }} disabled={a.busy || paid === "" || Number(paid) < 0 || Number(paid) > p.finalPrice} onClick={savePaid}>{tr("Save payment")}</button>
+          </div>}
           {next.length > 0 && <div className="stack card flat">
             {next.includes(ProjectStatus.PriceSet) && <Field id="pr" label={`Final price (${p.currency})`}><input id="pr" className="input" type="number" min={1} step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} /></Field>}
             <Field id="nt" label={tr("Note (optional)")}><input id="nt" className="input" maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>

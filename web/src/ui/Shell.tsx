@@ -20,10 +20,10 @@ const NAV: Record<Role, Group[]> = {
   Freelancer: [{ items: [
     { to: "/app/freelancer", label: "Overview", icon: <IHome />, end: true },
     { to: "/app/freelancer/offers", label: "Offers", icon: <IOffer /> },
-    { to: "/app/freelancer/tasks", label: "My tasks", icon: <ITask /> },
+    { to: "/app/freelancer/tasks", label: "My tasks", short: "Tasks", icon: <ITask /> },
     { to: "/app/freelancer/earnings", label: "Earnings", icon: <IMoney /> },
     { to: "/app/freelancer/profile", label: "Profile", icon: <IUser /> },
-    { to: "/app/freelancer/portfolio", label: "Portfolio", icon: <IBox /> },
+    { to: "/app/freelancer/portfolio", label: "Portfolio", short: "Work", icon: <IBox /> },
     { to: "/app/support", label: "Support", icon: <IChat /> },
   ] }],
   Admin: [
@@ -76,7 +76,7 @@ export function Shell() {
   if (role !== "Admin") {
     const sub = role === "Client" ? "Your online presence, world-class" : "Freelancer platform";
     return (
-      <div className={role === "Client" ? "has-bottom-nav" : undefined}>
+      <div className="has-bottom-nav">
         <header className="appbar">
           <Logo to="/app" sub={sub} />
           <nav className="tabs-nav" aria-label={tr("Main navigation")}>
@@ -90,9 +90,9 @@ export function Shell() {
           </div>
         </header>
         <main className="content wide" id="main"><Outlet /></main>
-        {role === "Client" && (
-          <nav className="bottom-nav" aria-label={tr("Main navigation")}>
-            {NAV.Client[0]!.items.map((it) => <NavLink key={it.to} to={it.to} end={it.end}>{it.icon}<span>{tr(it.short ?? it.label)}</span></NavLink>)}
+        {(
+          <nav className="bottom-nav" style={{ ["--cols" as string]: NAV[role][0]!.items.length }} aria-label={tr("Main navigation")}>
+            {NAV[role][0]!.items.map((it) => <NavLink key={it.to} to={it.to} end={it.end}>{it.icon}<span>{tr(it.short ?? it.label)}</span></NavLink>)}
           </nav>)}
       </div>
     );

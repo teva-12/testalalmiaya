@@ -9,6 +9,7 @@ import { PriceCard } from "../public/Solutions";
 import { categoryTitle, CategoryTiles } from "../../ui/Catalog";
 import { Link } from "react-router-dom";
 import { fmtMoney } from "../../ui/format";
+import { solutionText } from "../../ui/solutionText";
 import { HelpBox } from "../../ui/Contact";
 
 /** First step for a client who has not picked anything yet: choose a group, then a ready solution or describe something custom. */
@@ -30,14 +31,14 @@ function Chooser() {
                 ? <div className="card muted">{tr("Nothing here yet")}</div>
                 : <div className="grid two">{shown.map((s) => (
                   <div key={s.id} className="card stack">
-                    <div><span className="badge">{categoryTitle(s.category)}</span><h3 style={{ margin: ".5rem 0 0" }} className="break">{s.name}</h3></div>
-                    <p className="muted break">{s.tagline}</p>
+                    <div><span className="badge">{categoryTitle(s.category)}</span><h3 style={{ margin: ".5rem 0 0" }} className="break">{solutionText(s).name}</h3></div>
+                    <p className="muted break">{solutionText(s).tagline}</p>
                     {s.price > 0 && <div className="price-line"><strong>{fmtMoney(s.price)}</strong>{s.monthlyFee > 0 && <span className="small muted">+ {fmtMoney(s.monthlyFee)} / {tr("month")}</span>}</div>}
                     <div className="row">
                       <Link className="btn gold" to={`/app/client/new?solution=${encodeURIComponent(s.slug)}`}>{tr("Order it as it is")}</Link>
                       <Link className="btn ghost" to={`/app/client/new?solution=${encodeURIComponent(s.slug)}&customize=1`}>{tr("I want changes. Book a meeting")}</Link>
                     </div>
-                    <Link className="small" to={`/solutions/${s.slug}`} target="_blank">{tr("See details")} ↗</Link>
+                    <Link className="small" to={`/solutions/${s.slug}`} target="_blank" rel="noopener noreferrer">{tr("See details")} ↗</Link>
                   </div>))}</div>)}
             </>);
         }}</Async>
@@ -79,8 +80,8 @@ function NewProjectForm() {
     api.get<Solution>(`/api/solutions/${solutionSlug}`).then((s) => {
       if (!alive) return;
       setSolution(s);
-      setTitle((t) => t || s.name);
-      setDescription((d) => d || `I would like to order: ${s.name}.`);
+      setTitle((t) => t || solutionText(s).name);
+      setDescription((d) => d || `I would like to order: ${solutionText(s).name}.`);
       if (s.serviceId) setPicked((p) => (s.serviceId! in p ? p : { ...p, [s.serviceId!]: "" }));
     }).catch(() => {});
     return () => { alive = false; };
@@ -111,7 +112,7 @@ function NewProjectForm() {
       <form className="stack lg" onSubmit={submit} style={{ maxWidth: 820 }}>
         {solution && (
           <div className="card stack">
-            <h3 style={{ margin: 0 }}>{solution.name}</h3>
+            <h3 style={{ margin: 0 }}>{solutionText(solution).name}</h3>
             <PriceCard s={{ ...solution, customizationPrice: customize ? solution.customizationPrice : null }} />
             <label className="check"><input type="checkbox" checked={customize} onChange={(e) => setCustomize(e.target.checked)} /><span><strong>{tr("I want changes to this solution")}</strong><br /><span className="muted small">{tr("After you submit, you pick a time for a meeting with us.")}</span></span></label>
           </div>)}

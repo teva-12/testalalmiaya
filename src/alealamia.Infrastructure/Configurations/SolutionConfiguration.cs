@@ -15,6 +15,10 @@ public class SolutionConfiguration : IEntityTypeConfiguration<Solution>
         b.Property(x => x.Tagline).IsRequired().HasMaxLength(250);
         b.Property(x => x.Description).IsRequired().HasMaxLength(4000);
         b.Property(x => x.Features).IsRequired().HasMaxLength(4000);
+        b.Property(x => x.NameAr).IsRequired().HasMaxLength(150);
+        b.Property(x => x.TaglineAr).IsRequired().HasMaxLength(250);
+        b.Property(x => x.DescriptionAr).IsRequired().HasMaxLength(4000);
+        b.Property(x => x.FeaturesAr).IsRequired().HasMaxLength(4000);
         b.Property(x => x.DemoUrl).HasMaxLength(500);
         b.Property(x => x.Price).IsRequired().HasPrecision(18, 2);
         b.Property(x => x.CustomizationPrice).HasPrecision(18, 2);

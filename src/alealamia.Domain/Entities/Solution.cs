@@ -17,6 +17,14 @@ public class Solution
     /// <summary>One feature per line.</summary>
     public string Features { get; set; } = string.Empty;
 
+    // Arabic version of the text above. Empty means "not translated yet": the web app then shows the English text.
+    public string NameAr { get; set; } = string.Empty;
+    public string TaglineAr { get; set; } = string.Empty;
+    public string DescriptionAr { get; set; } = string.Empty;
+
+    /// <summary>One Arabic feature per line, in the same order as Features.</summary>
+    public string FeaturesAr { get; set; } = string.Empty;
+
     public string? DemoUrl { get; set; }
 
     /// <summary>Price of the solution as it is shown, ready to use.</summary>

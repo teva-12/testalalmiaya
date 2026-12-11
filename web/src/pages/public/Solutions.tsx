@@ -10,6 +10,7 @@ import { hasDemo, SolutionDemo } from "./SolutionDemos";
 import { LangSwitch, tr } from "../../i18n";
 import { ExamplesGallery } from "../../ui/Examples";
 import { fmtMoney } from "../../ui/format";
+import { solutionText } from "../../ui/solutionText";
 import { categoryTitle, CategoryTiles, MAINTENANCE_INCLUDES } from "../../ui/Catalog";
 import { HelpBox } from "../../ui/Contact";
 
@@ -64,8 +65,8 @@ export function Solutions() {
               ? <Empty title={tr("Nothing here yet")}>{tr("Tell us what you need and we will build it for you.")}</Empty>
               : <div className="grid two">{shown.map((s) => (
                 <div key={s.id} className="card stack">
-                  <div><span className="badge">{categoryTitle(s.category)}</span><h3 style={{ margin: ".5rem 0 0" }} className="break">{s.name}</h3></div>
-                  <p className="muted break">{s.tagline}</p>
+                  <div><span className="badge">{categoryTitle(s.category)}</span><h3 style={{ margin: ".5rem 0 0" }} className="break">{solutionText(s).name}</h3></div>
+                  <p className="muted break">{solutionText(s).tagline}</p>
                   {s.price > 0 && <div className="price-line"><strong>{fmtMoney(s.price)}</strong>{s.monthlyFee > 0 && <span className="small muted">+ {fmtMoney(s.monthlyFee)} / {tr("month")}</span>}</div>}
                   <Link className="btn gold" style={{ justifySelf: "start" }} to={`/solutions/${s.slug}`}>{tr("See details")}</Link>
                 </div>))}</div>}
@@ -95,22 +96,22 @@ export function SolutionPage() {
           const target = `/app/client/new?solution=${encodeURIComponent(s.slug)}`;
           return (
             <div className="stack lg">
-              <div><h1 className="break">{s.name}</h1><p className="lead muted break">{s.tagline}</p></div>
+              <div><h1 className="break">{solutionText(s).name}</h1><p className="lead muted break">{solutionText(s).tagline}</p></div>
               <div className="grid two">
                 <div className="stack">
                   {hasDemo(s.slug) ? <SolutionDemo slug={s.slug} /> : <div className="card"><p className="muted">{tr("A live demo for this solution is coming soon.")}</p></div>}
                   <p className="muted small">{tr("This is an interactive preview. Nothing you do here is saved.")}</p>
                 </div>
                 <div className="card stack sol-info">
-                  <p className="break" style={{ whiteSpace: "pre-line" }}>{s.description}</p>
-                  {s.features.length > 0 && <ul className="stack sm" style={{ paddingInlineStart: "1.2rem", margin: 0 }}>{s.features.map((f) => <li key={f} className="break">{f}</li>)}</ul>}
+                  <p className="break" style={{ whiteSpace: "pre-line" }}>{solutionText(s).description}</p>
+                  {solutionText(s).features.length > 0 && <ul className="stack sm" style={{ paddingInlineStart: "1.2rem", margin: 0 }}>{solutionText(s).features.map((f) => <li key={f} className="break">{f}</li>)}</ul>}
                   <PriceCard s={s} />
                   {role === "Client"
                     ? <div className="stack sm"><Link className="btn gold" to={target}>{tr("Order it as it is")}</Link><Link className="btn ghost" to={`${target}&customize=1`}>{tr("I want changes. Book a meeting")}</Link></div>
                     : user
                       ? <p className="muted small">{tr("Sign in with a business account to request this solution.")}</p>
                       : <div className="stack sm"><Link className="btn gold" to={`/register?role=Client&next=${encodeURIComponent(target)}`}>{tr("Order it as it is")}</Link><Link className="btn ghost" to={`/register?role=Client&next=${encodeURIComponent(`${target}&customize=1`)}`}>{tr("I want changes. Book a meeting")}</Link></div>}
-                  <HelpBox message={`Hello Al-Alamia, I have a question about: ${s.name}`} />
+                  <HelpBox message={`Hello Al-Alamia, I have a question about: ${solutionText(s).name}`} />
                   {!user && <p className="muted small">{tr("Already registered?")} <Link to={`/login?next=${encodeURIComponent(target)}`}>{tr("Sign in")}</Link></p>}
                 </div>
               </div>

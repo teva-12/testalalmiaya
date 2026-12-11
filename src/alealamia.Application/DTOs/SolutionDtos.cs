@@ -10,6 +10,10 @@ namespace alealamia.Application.DTOs.Solutions
         public string Tagline { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public List<string> Features { get; set; } = new();
+        public string NameAr { get; set; } = string.Empty;
+        public string TaglineAr { get; set; } = string.Empty;
+        public string DescriptionAr { get; set; } = string.Empty;
+        public List<string> FeaturesAr { get; set; } = new();
         public string? DemoUrl { get; set; }
         public decimal Price { get; set; }
         public decimal? CustomizationPrice { get; set; }
@@ -38,6 +42,18 @@ namespace alealamia.Application.DTOs.Solutions
 
         [MaxLength(20)]
         public List<string> Features { get; set; } = new();
+
+        [StringLength(150)]
+        public string? NameAr { get; set; }
+
+        [StringLength(250)]
+        public string? TaglineAr { get; set; }
+
+        [StringLength(4000)]
+        public string? DescriptionAr { get; set; }
+
+        [MaxLength(20)]
+        public List<string>? FeaturesAr { get; set; }
 
         [StringLength(500)]
         public string? DemoUrl { get; set; }

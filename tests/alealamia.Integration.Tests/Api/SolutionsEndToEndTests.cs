@@ -31,6 +31,8 @@ public class SolutionsEndToEndTests
         Assert.Equal(12000m, solution.Price);
         Assert.Equal(3500m, solution.CustomizationPrice);
         Assert.Equal(800m, solution.MonthlyFee);
+        Assert.Equal("نظام كاشير", solution.NameAr);
+        Assert.Equal(new[] { "شاشة طلبات", "تقارير" }, solution.FeaturesAr);
         Assert.Equal("restaurant", solution.Category);
 
         using var visitor = _api.CreateAnonymousClient();
@@ -118,6 +120,8 @@ public class SolutionsEndToEndTests
         price = 12000m,
         customizationPrice = 3500m,
         monthlyFee = 800m,
+        nameAr = "نظام كاشير",
+        featuresAr = new[] { "شاشة طلبات", "تقارير" },
         category = "restaurant",
         serviceId,
         sortOrder = 5,

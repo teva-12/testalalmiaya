@@ -120,6 +120,32 @@ public class ClientJourneyEndToEndTests
     }
 
     [SqlServerFact]
+    public async System.Threading.Tasks.Task Payments_AreRecordedByTheAdmin_AndSeenByTheClient()
+    {
+        var service = await CreateServiceAsync();
+        var client = await CreateClientAsync();
+        var project = await CreateProjectAsync(client, service.Id);
+
+        // no price yet, so nothing to pay against
+        await (await _api.Admin.PatchJsonAsync($"api/admin/projects/{project.Id}/payment", new { paidAmount = 100m }))
+            .ExpectAsync(HttpStatusCode.Conflict);
+
+        await ChangeStatusAsync(project.Id, UnderReview);
+        await ChangeStatusAsync(project.Id, PriceSet, 5000m);
+
+        await (await _api.Admin.PatchJsonAsync($"api/admin/projects/{project.Id}/payment", new { paidAmount = 2000m }))
+            .ExpectAsync(HttpStatusCode.OK);
+        var seen = await client.GetAsAsync<ProjectDto>($"api/projects/{project.Id}");
+        Assert.Equal(2000m, seen.PaidAmount);
+
+        // more than the price, or a negative amount, is refused
+        await (await _api.Admin.PatchJsonAsync($"api/admin/projects/{project.Id}/payment", new { paidAmount = 5001m }))
+            .ExpectAsync(HttpStatusCode.BadRequest);
+        await (await _api.Admin.PatchJsonAsync($"api/admin/projects/{project.Id}/payment", new { paidAmount = -1m }))
+            .ExpectAsync(HttpStatusCode.BadRequest);
+    }
+
+    [SqlServerFact]
     public async System.Threading.Tasks.Task AProjectRequest_IsValidated()
     {
         var active = await CreateServiceAsync();
@@ -194,16 +220,39 @@ public class ClientJourneyEndToEndTests
         var pending = await _api.Admin.GetAsAsync<List<MeetingDto>>("api/admin/meetings");
         Assert.Contains(pending, m => m.Id == meeting.Id);
 
-        await (await _api.Admin.PatchJsonAsync($"api/admin/meetings/{meeting.Id}/review", new { status = (int)MeetingStatus.Accepted, adminNotes = "See you then" }))
+        await (await _api.Admin.PatchJsonAsync($"api/admin/meetings/{meeting.Id}/review", new { status = (int)MeetingStatus.Accepted, adminNotes = "See you then", meetingUrl = "https://meet.google.com/abc-defg-hij" }))
             .ExpectAsync(HttpStatusCode.OK);
 
         var mine = await client.GetAsAsync<MeetingDto>($"api/meetings/{meeting.Id}");
         Assert.Equal(MeetingStatus.Accepted, mine.Status);
         Assert.Equal("See you then", mine.AdminNotes);
+        Assert.Equal("https://meet.google.com/abc-defg-hij", mine.MeetingUrl);
 
         // an answered meeting cannot be answered again
         await (await _api.Admin.PatchJsonAsync($"api/admin/meetings/{meeting.Id}/review", new { status = (int)MeetingStatus.Rejected }))
             .ExpectAsync(HttpStatusCode.Conflict);
+    }
+
+    [SqlServerFact]
+    public async System.Threading.Tasks.Task MeetingLinks_MustBeHttps_AndPaymentsAreAdminOnly()
+    {
+        var service = await CreateServiceAsync();
+        var client = await CreateClientAsync();
+        var project = await CreateProjectAsync(client, service.Id);
+
+        var response = await client.PostJsonAsync("api/meetings", new { projectId = project.Id, proposedAt = DateTime.UtcNow.AddDays(2) });
+        var meeting = await response.ReadAsync<MeetingDto>();
+
+        // a link that is not https (javascript:, http:, data:) is refused, so it can never reach a client's browser
+        foreach (var bad in new[] { "javascript:alert(1)", "http://meet.example.com/x", "data:text/html,hi", "not a url" })
+            await (await _api.Admin.PatchJsonAsync($"api/admin/meetings/{meeting.Id}/review",
+                new { status = (int)MeetingStatus.Accepted, meetingUrl = bad })).ExpectAsync(HttpStatusCode.BadRequest);
+
+        // a client can neither review a meeting nor record a payment
+        await (await client.PatchJsonAsync($"api/admin/meetings/{meeting.Id}/review",
+            new { status = (int)MeetingStatus.Accepted, meetingUrl = "https://meet.google.com/x" })).ExpectAsync(HttpStatusCode.Forbidden);
+        await (await client.PatchJsonAsync($"api/admin/projects/{project.Id}/payment", new { paidAmount = 1m }))
+            .ExpectAsync(HttpStatusCode.Forbidden);
     }
 
     [SqlServerFact]
