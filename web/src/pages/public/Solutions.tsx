@@ -1,4 +1,5 @@
 import { SiteFooter } from "../../ui/SiteFooter";
+import { SolutionCover, SolutionGallery } from "../../ui/SolutionImages";
 import type { ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api, ApiError } from "../../api/client";
@@ -65,6 +66,7 @@ export function Solutions() {
               ? <Empty title={tr("Nothing here yet")}>{tr("Tell us what you need and we will build it for you.")}</Empty>
               : <div className="grid two">{shown.map((s) => (
                 <div key={s.id} className="card stack">
+                  <SolutionCover slug={s.slug} alt={solutionText(s).name} />
                   <div><span className="badge">{categoryTitle(s.category)}</span><h3 style={{ margin: ".5rem 0 0" }} className="break">{solutionText(s).name}</h3></div>
                   <p className="muted break">{solutionText(s).tagline}</p>
                   {s.price > 0 && <div className="price-line"><strong>{fmtMoney(s.price)}</strong>{s.monthlyFee > 0 && <span className="small muted">+ {fmtMoney(s.monthlyFee)} / {tr("month")}</span>}</div>}
@@ -97,8 +99,10 @@ export function SolutionPage() {
           return (
             <div className="stack lg">
               <div><h1 className="break">{solutionText(s).name}</h1><p className="lead muted break">{solutionText(s).tagline}</p></div>
+              <div className="sol-hero"><SolutionCover slug={s.slug} alt={solutionText(s).name} /></div>
               <div className="grid two">
                 <div className="stack">
+                  <SolutionGallery slug={s.slug} alt={solutionText(s).name} />
                   {hasDemo(s.slug) ? <SolutionDemo slug={s.slug} /> : <div className="card"><p className="muted">{tr("A live demo for this solution is coming soon.")}</p></div>}
                   <p className="muted small">{tr("This is an interactive preview. Nothing you do here is saved.")}</p>
                 </div>
