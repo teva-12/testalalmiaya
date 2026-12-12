@@ -5,7 +5,8 @@ import { CategoryTiles } from "../../ui/Catalog";
 import { waLink } from "../../config/contact";
 import { PLATFORMS, PlatformRow } from "../../ui/Social";
 import { Gate, Logo } from "../../ui/Logo";
-import { LangSwitch, tr } from "../../i18n";
+import { tr } from "../../i18n";
+import { PubActions } from "../../ui/PubNav";
 
 const STEPS = [
   ["Choose what you need", "Pick a ready system for your shop, restaurant or café, or describe something different."],
@@ -22,7 +23,7 @@ export default function Landing() {
       <header className="hero">
         <div className="pub-nav" style={{ position: "relative", zIndex: 2 }}>
           <Logo onDark sub={tr("Your online presence, world-class")} />
-          <div className="row"><LangSwitch /><Link className="btn ghost" style={{ color: "#fff", borderColor: "rgba(255,255,255,.35)" }} to="/solutions">{tr("Solutions")}</Link><Link className="btn ghost" style={{ color: "#fff", borderColor: "rgba(255,255,255,.35)" }} to="/login">{tr("Sign in")}</Link><Link className="btn gold" to="/register">{tr("Get started")}</Link></div>
+          <PubActions onDark />
         </div>
         <div className="arch-pattern" style={{ position: "absolute", inset: 0, opacity: .9 }} aria-hidden="true" />
         <div className="inner">
@@ -44,10 +45,10 @@ export default function Landing() {
 
       <section className="section stack lg">
         <h2>{tr("How it works")}</h2>
-        <div className="steps">{STEPS.map(([t, d]) => <div key={t} className="step card"><h3>{tr(t)}</h3><p className="muted small">{tr(d)}</p></div>)}</div>
+        <ol className="steps">{STEPS.map(([t, d]) => <li key={t} className="step"><h3>{tr(t)}</h3><p className="muted small">{tr(d)}</p></li>)}</ol>
       </section>
 
-      <section className="section"><ExamplesGallery /></section>
+      <section className="section"><ExamplesGallery title={tr("Stores and websites we built")} sub={tr("These are separate live websites we built for clients, shown as proof of our work. The ready systems above have their own pages.")} /></section>
 
       <section className="section">
         <div className="grid two">
