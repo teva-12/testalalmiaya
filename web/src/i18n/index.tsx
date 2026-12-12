@@ -9,7 +9,7 @@ function initial(): Lang {
     const saved = localStorage.getItem(KEY);
     if (saved === "en" || saved === "ar") return saved;
   } catch { /* storage unavailable */ }
-  return typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("ar") ? "ar" : "en";
+  return "en"; // English first; the language button remembers the visitor's choice
 }
 
 let current: Lang = initial();

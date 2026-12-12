@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { useLang, tr } from "../i18n";
@@ -7,7 +8,7 @@ function Globe() {
 }
 
 /** One consistent set of actions for every public page: a quiet language switch, two text links and one clear button. */
-export function PubActions({ onDark = false, showSolutions = true, showHome = false }: { onDark?: boolean; showSolutions?: boolean; showHome?: boolean }) {
+export function PubActions({ onDark = false, showSolutions = true, showHome = false, extra }: { onDark?: boolean; showSolutions?: boolean; showHome?: boolean; extra?: ReactNode }) {
   const { user, role } = useAuth();
   const { lang, setLang } = useLang();
   const home = role === "Admin" ? "/app/admin" : role === "Freelancer" ? "/app/freelancer" : "/app/client";
@@ -19,6 +20,7 @@ export function PubActions({ onDark = false, showSolutions = true, showHome = fa
       </button>
       {showHome && <Link className="nav-link hide-sm" to="/">{tr("Home")}</Link>}
       {showSolutions && <Link className="nav-link hide-sm" to="/solutions">{tr("Solutions")}</Link>}
+      {extra}
       {user
         ? <Link className="btn gold sm" to={home}>{tr("My account")}</Link>
         : <><Link className="nav-link" to="/login">{tr("Sign in")}</Link><Link className="btn gold sm" to="/register">{tr("Get started")}</Link></>}
