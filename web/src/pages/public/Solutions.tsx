@@ -1,4 +1,5 @@
 import { SiteFooter } from "../../ui/SiteFooter";
+import { PubActions } from "../../ui/PubNav";
 import { SolutionCover, SolutionGallery } from "../../ui/SolutionImages";
 import type { ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -8,7 +9,7 @@ import type { Solution } from "../../api/types";
 import { Async, Empty, useAsync } from "../../ui/Components";
 import { Logo } from "../../ui/Logo";
 import { hasDemo, SolutionDemo } from "./SolutionDemos";
-import { LangSwitch, tr } from "../../i18n";
+import { tr } from "../../i18n";
 import { ExamplesGallery } from "../../ui/Examples";
 import { fmtMoney } from "../../ui/format";
 import { solutionText } from "../../ui/solutionText";
@@ -21,7 +22,7 @@ function PublicPage({ children }: { children: ReactNode }) {
     <div className="public">
       <div className="topline">
         <Logo sub={tr("Your online presence, world-class")} />
-        <div className="row"><LangSwitch /><Link className="btn ghost sm" to="/">{tr("Home")}</Link>{user ? <Link className="btn gold sm" to={role === "Admin" ? "/app/admin" : role === "Freelancer" ? "/app/freelancer" : "/app/client"}>{tr("My account")}</Link> : <Link className="btn gold sm" to="/login">{tr("Sign in")}</Link>}</div>
+        <PubActions showHome />
       </div>
       <main className="section stack lg">{children}</main>
       <SiteFooter />
@@ -80,7 +81,7 @@ export function Solutions() {
           </div>);
       }}
       </Async>
-      <ExamplesGallery />
+      {(cat === "store" || cat === "website") && <ExamplesGallery title={tr("Stores and websites we built")} sub={tr("These are separate live websites we built for clients, shown as proof of our work. The ready systems above have their own pages.")} />}
     </PublicPage>
   );
 }
@@ -119,7 +120,7 @@ export function SolutionPage() {
                   {!user && <p className="muted small">{tr("Already registered?")} <Link to={`/login?next=${encodeURIComponent(target)}`}>{tr("Sign in")}</Link></p>}
                 </div>
               </div>
-              <ExamplesGallery />
+              {(s.category === "store" || s.category === "website") && <ExamplesGallery title={tr("Stores and websites we built")} sub={tr("These are separate live websites we built for clients, shown as proof of our work. The ready systems above have their own pages.")} />}
             </div>);
         }}</Async>)}
     </PublicPage>

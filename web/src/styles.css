@@ -336,3 +336,33 @@ html[lang="ar"] .nav .group, html[lang="ar"] .pillbadge { letter-spacing: 0; tex
   .topline > .row { flex-wrap: nowrap; gap: .4rem; flex: 0 0 auto; }
   .topline .btn.sm { padding-inline: .7rem; white-space: nowrap; }
 }
+
+/* public navigation: one calm set of actions */
+.pub-actions{display:flex;align-items:center;gap:.25rem;flex:0 0 auto}
+.pub-actions .nav-link{color:var(--text);font-weight:600;font-size:.95rem;padding:.5rem .75rem;border-radius:8px;text-decoration:none;white-space:nowrap}
+.pub-actions .nav-link:hover{background:var(--surface-2)}
+.pub-actions .nav-lang{display:inline-flex;align-items:center;gap:.35rem;height:36px;padding:0 .7rem;margin-inline-end:.25rem;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.pub-actions .nav-lang:hover{background:var(--surface-2)}
+.pub-actions .btn.sm{margin-inline-start:.35rem}
+.pub-actions.on-dark .nav-link{color:#fff}
+.pub-actions.on-dark .nav-link:hover,.pub-actions.on-dark .nav-lang:hover{background:rgba(255,255,255,.12)}
+.pub-actions.on-dark .nav-lang{color:#fff;border-color:rgba(255,255,255,.3)}
+@media (max-width:640px){
+  .pub-actions .hide-sm{display:none}
+  .pub-actions .nav-link{padding:.5rem .5rem}
+  .pub-actions .nav-lang{padding:0 .55rem}
+}
+
+/* how it works: a numbered path, clearly different from the choice cards above */
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));position:relative}
+.steps .step{position:relative;background:none;border:0;box-shadow:none;padding:0;padding-top:3.4rem;counter-increment:s}
+.steps .step::before{content:counter(s);position:absolute;top:0;inset-inline-start:0;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--gold,#c9a227);color:var(--navy,#1f2547);font-weight:800;font-size:1.1rem;margin:0;z-index:1}
+.steps .step::after{content:"";position:absolute;top:22px;inset-inline-start:52px;inset-inline-end:-1rem;height:2px;background:repeating-linear-gradient(90deg,var(--border,#d7dae3) 0 6px,transparent 6px 12px)}
+.steps .step:last-child::after{display:none}
+.steps .step h3{margin:0 0 .35rem}
+@media (max-width:640px){
+  .steps{gap:0}
+  .steps .step{padding:0 0 1.5rem;padding-inline-start:3.5rem;min-height:3.5rem}
+  .steps .step::after{top:48px;bottom:4px;inset-inline-start:21px;inset-inline-end:auto;width:2px;height:auto;background:repeating-linear-gradient(180deg,var(--border,#d7dae3) 0 6px,transparent 6px 12px)}
+}
+@media (max-width:640px){ .pub-nav{padding-block:.75rem;gap:.5rem;flex-wrap:nowrap} .pub-nav .logo-text{white-space:nowrap} .pub-nav .logo-text small{display:none} }
