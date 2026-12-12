@@ -322,3 +322,17 @@ html[lang="ar"] .nav .group, html[lang="ar"] .pillbadge { letter-spacing: 0; tex
   .appbar-actions .icon-btn, .appbar-actions .avatar { width: 40px; height: 40px; }
   .grid.kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
 }
+
+/* solution pictures */
+.sol-cover{border-radius:12px;overflow:hidden;background:var(--surface-2,#f3f4f6);aspect-ratio:16/10}
+.sol-pic{display:block;width:100%;height:100%;object-fit:cover}
+.sol-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.sol-thumbs .sol-pic{aspect-ratio:16/10;border-radius:8px}
+.sol-hero .sol-cover{max-width:880px}
+@media (max-width: 640px) {
+  .topline { flex-wrap: nowrap; gap: .5rem; }
+  .topline .logo-text { white-space: nowrap; }
+  .topline .logo-text small { display: none; }
+  .topline > .row { flex-wrap: nowrap; gap: .4rem; flex: 0 0 auto; }
+  .topline .btn.sm { padding-inline: .7rem; white-space: nowrap; }
+}
