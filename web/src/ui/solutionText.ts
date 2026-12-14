@@ -8,6 +8,6 @@ export function solutionText(s: Solution) {
     name: ar && s.nameAr ? s.nameAr : s.name,
     tagline: ar && s.taglineAr ? s.taglineAr : s.tagline,
     description: ar && s.descriptionAr ? s.descriptionAr : s.description,
-    features: ar && s.featuresAr.length > 0 ? s.featuresAr : s.features,
+    features: ar && s.featuresAr && s.featuresAr.length > 0 ? s.featuresAr : s.features ?? [],
   };
 }

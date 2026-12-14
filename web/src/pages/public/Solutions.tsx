@@ -16,7 +16,7 @@ import { solutionText } from "../../ui/solutionText";
 import { categoryTitle, CategoryTiles, MAINTENANCE_INCLUDES } from "../../ui/Catalog";
 import { HelpBox } from "../../ui/Contact";
 
-function PublicPage({ children }: { children: ReactNode }) {
+function PublicPage({ children, head }: { children: ReactNode; head?: ReactNode }) {
   const { user, role } = useAuth();
   return (
     <div className="public">
@@ -24,6 +24,7 @@ function PublicPage({ children }: { children: ReactNode }) {
         <Logo sub={tr("Your online presence, world-class")} />
         <PubActions showHome />
       </div>
+      {head && <header className="pg-head"><div className="pg-head-in">{head}</div></header>}
       <main className="section stack lg">{children}</main>
       <SiteFooter />
     </div>
@@ -53,9 +54,8 @@ export function Solutions() {
   const cat = sp.get("c");
   const pick = (k: string) => setSp(cat === k ? {} : { c: k }, { replace: true });
   return (
-    <PublicPage>
-      <div><h1>{tr("What do you need?")}</h1>
-        <p className="muted" style={{ maxWidth: "70ch" }}>{tr("Choose what fits your business. Open any solution to see it, order it as it is, or ask us for changes.")}</p></div>
+    <PublicPage head={<><h1>{tr("What do you need?")}</h1>
+      <p className="pg-sub">{tr("Choose what fits your business. Open any solution to see it, order it as it is, or ask us for changes.")}</p></>}>
       <Async state={list}>{(items) => {
         const counts: Record<string, number> = {};
         for (const s of items) counts[s.category] = (counts[s.category] ?? 0) + 1;
@@ -92,17 +92,21 @@ export function SolutionPage() {
   const state = useAsync(() => api.get<Solution>(`/api/solutions/${encodeURIComponent(slug)}`), [slug]);
   const notFound = state.error instanceof ApiError && state.error.status === 404;
   return (
-    <PublicPage>
-      <p><Link to="/solutions">← All solutions</Link></p>
+    <PublicPage head={state.data ? <>
+      <Link className="pg-back" to="/solutions">← {tr("All solutions")}</Link>
+      <span className="pillbadge">{categoryTitle(state.data.category)}</span>
+      <h1 className="break">{solutionText(state.data).name}</h1>
+      <p className="pg-sub break">{solutionText(state.data).tagline}</p>
+      {state.data.price > 0 && <p className="pg-price"><strong>{fmtMoney(state.data.price)}</strong>{state.data.monthlyFee > 0 && <span> + {fmtMoney(state.data.monthlyFee)} / {tr("month")}</span>}</p>}
+    </> : <Link className="pg-back" to="/solutions">← {tr("All solutions")}</Link>}>
       {notFound ? <Empty title={tr("Solution not found")}>{tr("It may have been removed.")} <Link to="/solutions">{tr("See all solutions")}</Link>.</Empty> : (
         <Async state={state}>{(s) => {
           const target = `/app/client/new?solution=${encodeURIComponent(s.slug)}`;
           return (
             <div className="stack lg">
-              <div><h1 className="break">{solutionText(s).name}</h1><p className="lead muted break">{solutionText(s).tagline}</p></div>
-              <div className="sol-hero"><SolutionCover slug={s.slug} alt={solutionText(s).name} /></div>
               <div className="grid two">
                 <div className="stack">
+                  <SolutionCover slug={s.slug} alt={solutionText(s).name} />
                   <SolutionGallery slug={s.slug} alt={solutionText(s).name} />
                   {hasDemo(s.slug) ? <SolutionDemo slug={s.slug} /> : <div className="card"><p className="muted">{tr("A live demo for this solution is coming soon.")}</p></div>}
                   <p className="muted small">{tr("This is an interactive preview. Nothing you do here is saved.")}</p>

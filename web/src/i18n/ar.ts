@@ -130,6 +130,7 @@ export const arMore: Record<string, string> = {
   "Remaining": "المتبقي", "No offers have been sent for this task.": "لم تُرسل عروض لهذه المهمة.", "Sent": "أُرسل", "Responded": "تم الرد", "Extend": "تمديد",
   "Approve who may receive offers.": "وافق على من يحق له استلام العروض.", "Track": "المسار", "Applied": "تاريخ التقديم", "Approve": "موافقة", "Reject": "رفض",
   "My account": "حسابي", "Solutions for your business": "حلول لنشاطك التجاري", "Please check back soon.": "يُرجى العودة قريبًا.", "It may have been removed.": "ربما تمت إزالته.",
+  "All solutions": "كل الحلول",
   "See all solutions": "عرض كل الحلول", "A live demo for this solution is coming soon.": "العرض التجريبي لهذا الحل قادم قريبًا.",
   "This is an interactive preview. Nothing you do here is saved.": "هذه معاينة تفاعلية. لا يُحفظ أي شيء تفعله هنا.",
   "Sign in with a business account to request this solution.": "سجّل الدخول بحساب نشاط تجاري لطلب هذا الحل.",
