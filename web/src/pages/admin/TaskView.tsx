@@ -8,6 +8,20 @@ import { fmtDate, fmtDateTime, fmtMoney, offerStatus, taskStatus } from "../../u
 import { useToast } from "../../ui/toast";
 import { tr } from "../../i18n";
 
+function BlockForm({ freelancerId, taskId, onClose }: { freelancerId: number; taskId: number; onClose: () => void }) {
+  const [reason, setReason] = useState(""); const [days, setDays] = useState("7");
+  const a = useAction(); const toast = useToast();
+  const submit = (e: FormEvent) => { e.preventDefault(); a.run(async () => {
+    const start = new Date(); const end = new Date(start.getTime() + Number(days) * 86400000);
+    await api.post("/api/admin/freelancer-blocks", { freelancerProfileId: freelancerId, taskId, reason: reason.trim(), startedAt: start.toISOString(), endsAt: end.toISOString() });
+    toast("Freelancer blocked."); onClose();
+  }); };
+  return (<Modal title={tr("Block this freelancer")} onClose={onClose}><form className="stack" onSubmit={submit}>
+    <Field id="bl1" label={tr("Reason")}><textarea id="bl1" className="input" required maxLength={1000} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
+    <Field id="bl2" label={tr("Days blocked")}><input id="bl2" className="input" type="number" min={1} max={365} required value={days} onChange={(e) => setDays(e.target.value)} /></Field>
+    <ErrorBox error={a.error} /><button className="btn danger" disabled={a.busy || !reason.trim()}>{tr("Block")}</button></form></Modal>);
+}
+
 interface Eligible { freelancerProfileId: number; userId: string; acceptedThisMonth: number; remainingThisMonth: number }
 interface Assignment { freelancerProfileId: number; status: number; assignedAt: string | null }
 
@@ -24,6 +38,7 @@ function Inner({ id }: { id: number }) {
   const offers = useAsync(() => api.get<Paged<Offer>>("/api/task-offers", { TaskId: id, Page: 1, PageSize: 50 }).catch(() => null), [id]);
   const [edit, setEdit] = useState(false); const [extend, setExtend] = useState(false);
   const a = useAction(); const toast = useToast();
+  const [blockOpen, setBlockOpen] = useState(false);
   const refresh = () => { t.reload(); asg.reload(); elig.reload(); offers.reload(); };
   const publish = () => a.run(async () => { await api.patch(`/api/admin/tasks/${id}/status`, { newStatus: TaskStatus.Published }); toast("Published. Offers were sent to eligible freelancers."); refresh(); });
   const assign = (fid: number) => { if (!confirm("Assign this task directly to this freelancer?")) return; a.run(async () => { await api.post(`/api/admin/tasks/${id}/assign`, { taskId: id, freelancerProfileId: fid, assignedByUserId: "" }); toast("Task assigned."); refresh(); }); };
@@ -37,7 +52,7 @@ function Inner({ id }: { id: number }) {
           <div className="card stack"><h3>{tr("Brief")}</h3><p className="break" style={{ whiteSpace: "pre-wrap" }}>{d.description}</p><div><span className="muted small">{tr("Reward")}</span><div><strong style={{ fontSize: "1.3rem" }}>{fmtMoney(d.rewardAmount)}</strong></div></div>
             {d.requiredSkills.length > 0 && <div className="row">{d.requiredSkills.map((s) => <span key={s.skillId} className="badge">{s.skillName}</span>)}</div>}
             <div className="row">{(d.status === TaskStatus.Draft || d.status === TaskStatus.Published) && <button className="btn ghost" onClick={() => setEdit(true)}>{tr("Edit task")}</button>}{(d.status === TaskStatus.Assigned || d.status === TaskStatus.RevisionRequested) && <button className="btn ghost" onClick={() => setExtend(true)}>{tr("Extend deadline")}</button>}{d.status === TaskStatus.Draft && <button className="btn gold" disabled={a.busy} onClick={publish}>{tr("Publish and send offers")}</button>}{(d.status === TaskStatus.Draft || d.status === TaskStatus.Published) && <button className="btn ghost" disabled={a.busy} onClick={cancel}>{tr("Cancel task")}</button>}</div></div>
-          <div className="card stack"><h3>{tr("Assignment")}</h3><Async state={asg}>{(x) => x ? <p>Assigned to freelancer #{x.freelancerProfileId}{x.assignedAt ? ` on ${fmtDateTime(x.assignedAt)}` : ""}.</p> : <p className="muted">{tr("Nobody has accepted this task yet.")}</p>}</Async></div>
+          <div className="card stack"><h3>{tr("Assignment")}</h3><Async state={asg}>{(x) => x ? <><p>Assigned to freelancer #{x.freelancerProfileId}{x.assignedAt ? ` on ${fmtDateTime(x.assignedAt)}` : ""}.</p><button className="btn ghost sm" onClick={() => setBlockOpen(true)}>{tr("Block this freelancer")}</button>{blockOpen && <BlockForm freelancerId={x.freelancerProfileId} taskId={id} onClose={() => setBlockOpen(false)} />}</> : <p className="muted">{tr("Nobody has accepted this task yet.")}</p>}</Async></div>
         </div>
         {d.status === TaskStatus.Published && <div className="card stack" style={{ marginTop: "1rem" }}><h3>{tr("Eligible freelancers")}</h3><Async state={elig}>{(l) => l.length === 0 ? <p className="muted">{tr("No eligible freelancers right now.")}</p> : <div className="table-wrap"><table className="table stackable"><thead><tr><th>{tr("Freelancer")}</th><th className="num">{tr("Accepted this month")}</th><th className="num">{tr("Remaining")}</th><th /></tr></thead><tbody>{l.map((e) => <tr key={e.freelancerProfileId}><td data-label={tr("Freelancer")}>#{e.freelancerProfileId}</td><td data-label={tr("Accepted")} className="num">{e.acceptedThisMonth}</td><td data-label={tr("Remaining")} className="num">{e.remainingThisMonth}</td><td className="right"><button className="btn ghost sm" onClick={() => assign(e.freelancerProfileId)}>{tr("Assign")}</button></td></tr>)}</tbody></table></div>}</Async></div>}
         <div className="card stack" style={{ marginTop: "1rem" }}><h3>{tr("Offers")}</h3><Async state={offers}>{(o) => !o || o.items.length === 0 ? <p className="muted">{tr("No offers have been sent for this task.")}</p> : <div className="table-wrap"><table className="table stackable"><thead><tr><th>{tr("Freelancer")}</th><th>{tr("Status")}</th><th>{tr("Sent")}</th><th>{tr("Responded")}</th></tr></thead><tbody>{o.items.map((x) => <tr key={x.id}><td data-label={tr("Freelancer")}>#{x.freelancerProfileId}</td><td data-label={tr("Status")}><Badge label={{ ...offerStatus(x.status), text: ["Pending", "Accepted", "Declined", "Expired", "Closed"][x.status] ?? "—" }} /></td><td data-label={tr("Sent")}>{fmtDateTime(x.sentAt)}</td><td data-label={tr("Responded")}>{x.respondedAt ? fmtDateTime(x.respondedAt) : "—"}</td></tr>)}</tbody></table></div>}</Async></div>

@@ -36,6 +36,7 @@ const NAV: Record<Role, Group[]> = {
     ] },
     { title: "People", items: [
       { to: "/app/admin/freelancers", label: "Freelancers", icon: <IUsers /> },
+      { to: "/app/admin/blocks", label: "Blocked freelancers", short: "Blocked", icon: <IShield /> },
       { to: "/app/admin/users", label: "Users", icon: <IUser /> },
     ] },
     { title: "Catalog", items: [

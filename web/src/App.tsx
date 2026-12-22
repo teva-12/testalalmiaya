@@ -31,6 +31,7 @@ const AdminReviews = lazy(() => import("./pages/admin/Reviews"));
 const AdminMeetings = lazy(() => import("./pages/admin/Meetings"));
 const AdminFreelancers = lazy(() => import("./pages/admin/Freelancers"));
 const AdminUsers = lazy(() => import("./pages/admin/Users"));
+const AdminBlocks = lazy(() => import("./pages/admin/Blocks"));
 const AdminActivity = lazy(() => import("./pages/admin/Activity"));
 const AdminServices = lazy(() => import("./pages/admin/Services"));
 const AdminSolutions = lazy(() => import("./pages/admin/Solutions"));
@@ -93,6 +94,7 @@ export default function App() {
             <Route path="admin/meetings" element={<Guard role="Admin"><AdminMeetings /></Guard>} />
             <Route path="admin/freelancers" element={<Guard role="Admin"><AdminFreelancers /></Guard>} />
             <Route path="admin/users" element={<Guard role="Admin"><AdminUsers /></Guard>} />
+            <Route path="admin/blocks" element={<Guard role="Admin"><AdminBlocks /></Guard>} />
             <Route path="admin/activity" element={<Guard role="Admin"><AdminActivity /></Guard>} />
             <Route path="admin/services" element={<Guard role="Admin"><AdminServices /></Guard>} />
             <Route path="admin/solutions" element={<Guard role="Admin"><AdminSolutions /></Guard>} />

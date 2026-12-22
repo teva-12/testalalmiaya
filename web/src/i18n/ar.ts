@@ -251,4 +251,15 @@ const arJourney: Record<string, string> = {
   "In the page footer": "في أسفل الصفحة",
 };
 
-export const ar: Record<string, string> = { ...base, ...arMore, ...arJourney };
+const arBlocks: Record<string, string> = {
+  "Blocked freelancers": "المستقلون المحظورون", "Blocked": "محظور",
+  "Freelancers who cannot receive offers right now. Blocks end on their own.": "مستقلون لا يمكنهم استلام عروض حاليًا. ينتهي الحظر تلقائيًا.",
+  "Nobody is blocked": "لا يوجد أحد محظور", "No blocks yet": "لا يوجد حظر سابق",
+  "Freelancer": "المستقل", "Reason": "السبب", "Started": "بدأ", "Ends": "ينتهي", "History": "السجل",
+  "Block this freelancer": "حظر هذا المستقل", "Days blocked": "عدد أيام الحظر", "Block": "حظر",
+  "Freelancer blocked.": "تم حظر المستقل.",
+  "Deactivate account": "تعطيل الحساب",
+  "This signs you out and stops you from signing in. Contact support to come back.": "سيتم تسجيل خروجك ولن تتمكن من الدخول. تواصل مع الدعم للعودة.",
+  "Deactivate your account? You will be signed out and will not be able to sign in.": "تعطيل حسابك؟ سيتم تسجيل خروجك ولن تتمكن من الدخول.",
+};
+export const ar: Record<string, string> = { ...base, ...arMore, ...arJourney, ...arBlocks };
