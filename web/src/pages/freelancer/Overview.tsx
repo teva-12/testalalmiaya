@@ -19,18 +19,18 @@ export default function Overview() {
 
   return (
     <>
-      <PageHead title={`Hello, ${user?.fullName.split(" ")[0] ?? ""}`} sub={tr("Here is where things stand.")} />
+      <PageHead title={tr("Hello, {name}", { name: user?.fullName.split(" ")[0] ?? "" })} sub={tr("Here is where things stand.")} />
       <Async state={status}>{(s) => s === null || s.approvalStatus !== ApprovalStatus.Approved
         ? <Onboarding hasProfile={s !== null} status={s} test={test.data} portfolio={portfolio.data} />
         : <div className="grid">
               <Stat label={tr("Net balance")} value={fmtMoney(fin.data?.netBalance ?? 0)} icon={<IMoney />} />
               <Stat label={tr("Offers left this month")} value={limit.data ? `${limit.data.remaining} / ${limit.data.monthlyLimit}` : "—"} icon={<IOffer />} />
-              <Stat label={tr("Availability")} value={s.isAvailable ? "Receiving offers" : "Paused"} icon={<ITask />} />
+              <Stat label={tr("Availability")} value={s.isAvailable ? tr("Receiving offers") : tr("Paused")} icon={<ITask />} />
             </div>}
       </Async>
       <div className="card" style={{ marginTop: "1rem" }}>
-        <div className="row between"><h3 style={{ margin: 0 }}>Current tasks</h3><Link to="/app/freelancer/tasks">View all</Link></div>
-        <Async state={tasks}>{(t) => !t || t.items.length === 0 ? <p className="muted">No tasks yet. Accept an offer to get started.</p> :
+        <div className="row between"><h3 style={{ margin: 0 }}>{tr("Current tasks")}</h3><Link to="/app/freelancer/tasks">{tr("View all")}</Link></div>
+        <Async state={tasks}>{(t) => !t || t.items.length === 0 ? <p className="muted">{tr("No tasks yet. Accept an offer to get started.")}</p> :
           <div className="table-wrap"><table className="table stackable"><thead><tr><th>{tr("Task")}</th><th>{tr("Status")}</th><th>{tr("Deadline")}</th><th className="num">{tr("Reward")}</th></tr></thead><tbody>
             {t.items.map((x) => <tr key={x.id}><td data-label={tr("Task")}><Link to={`/app/freelancer/tasks/${x.id}`}>{x.title}</Link></td><td data-label={tr("Status")}><Badge label={taskStatus(x.status)} /></td><td data-label={tr("Deadline")}>{fmtDate(x.extensionDeadline ?? x.publishedDeadline)}</td><td data-label={tr("Reward")} className="num">{fmtMoney(x.rewardAmount)}</td></tr>)}</tbody></table></div>}</Async>
       </div>

@@ -18,7 +18,7 @@ function Forms({ m }: { m: AccountMe }) {
   const change = (e: FormEvent) => { e.preventDefault(); b.run(async () => { await api.post("/api/account/change-password", pw); setPw({ currentPassword: "", newPassword: "" }); toast("Password changed."); }); };
   const { logout } = useAuth();
   const [dp, setDp] = useState(""); const d = useAction();
-  const deactivate = (e: FormEvent) => { e.preventDefault(); if (!confirm("Deactivate your account? You will be signed out and will not be able to sign in.")) return; d.run(async () => { await api.post("/api/account/deactivate", { currentPassword: dp }); await logout(); }); };
+  const deactivate = (e: FormEvent) => { e.preventDefault(); if (!confirm(tr("Deactivate your account? You will be signed out and will not be able to sign in."))) return; d.run(async () => { await api.post("/api/account/deactivate", { currentPassword: dp }); await logout(); }); };
   return (
     <div className="grid two">
       <form className="card stack" onSubmit={save}><h3>{tr("Your details")}</h3><p className="muted small break">{m.email}</p>

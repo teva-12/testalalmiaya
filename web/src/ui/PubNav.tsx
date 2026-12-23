@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { useLang, tr } from "../i18n";
+import { ThemeSwitch } from "./theme";
 
 function Globe() {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z" /></svg>;
@@ -18,6 +19,7 @@ export function PubActions({ onDark = false, showSolutions = true, showHome = fa
         aria-label={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"} lang={lang === "ar" ? "en" : "ar"}>
         <Globe /><span>{lang === "ar" ? "EN" : "عربي"}</span>
       </button>
+      <ThemeSwitch className="nav-lang" />
       {showHome && <Link className="nav-link hide-sm" to="/">{tr("Home")}</Link>}
       {showSolutions && <Link className="nav-link hide-sm" to="/solutions">{tr("Solutions")}</Link>}
       {extra}

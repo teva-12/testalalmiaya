@@ -123,7 +123,7 @@ export function Landing() {
           <div className="lp-offer-top"><span className="badge">{tr("New offer")}</span><span className="small muted">{tr("Example offer")}</span></div>
           <h3>{tr("Product pages for an online store")}</h3>
           <p className="small muted">{tr("Create 12 product pages with photos, options and prices.")}</p>
-          <div className="lp-tags"><span>React</span><span>UI</span><span>E-commerce</span></div>
+          <div className="lp-tags"><span>{tr("React")}</span><span>UI</span><span>E-commerce</span></div>
           <div className="lp-offer-bot"><div><small>{tr("Reward")}</small><strong>2,500 EGP</strong></div><div><small>{tr("Due")}</small><strong>5 {tr("days")}</strong></div><span className="btn gold sm">{tr("Accept")}</span></div>
         </div>
       </section>

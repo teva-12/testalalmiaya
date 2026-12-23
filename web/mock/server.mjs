@@ -53,9 +53,15 @@ const ledger = [{ id: 1, freelancerProfileId: 1, taskId: 3, entryType: 0, amount
 const portfolio = process.env.MOCK_NEW_FREELANCER ? [] : [{ id: 900, title: "Cafe rebrand", description: "Logo and social kit for a local cafe.", projectUrl: "https://example.com/cafe", isPublished: true, createdAt: days(-20), updatedAt: null, files: [] }];
 const tickets = [{ id: 1, createdByUserId: "u-client", subject: "Invoice question", status: 1, priority: 1, createdAt: days(-2), closedAt: null, messages: [{ id: 1, senderUserId: "u-client", messageText: "Can I get an invoice for the Ramadan campaign?", sentAt: days(-2), files: [] }, { id: 2, senderUserId: "u-admin", messageText: "Of course — we will send it by tomorrow.", sentAt: days(-1), files: [] }] }];
 const notifications = [
-  { id: 1, userId: "u-client", title: "New reply on your support ticket", message: "Support replied to “Invoice question”.", type: 3, isRead: false, createdAt: days(-1) },
-  { id: 2, userId: "u-free", title: "Task update", message: "Your delivery for “Story highlight covers” was approved.", type: 2, isRead: false, createdAt: days(-3) },
+  { id: 1, userId: "u-client", title: "New reply on your support ticket", message: "Support replied to \"Invoice question\".", type: 3, isRead: false, createdAt: days(-1) },
+  { id: 2, userId: "u-client", title: "Your project has a price", message: "A price of 12000 was set for \"Ramadan campaign\". Open the project to review it.", type: 1, isRead: false, createdAt: days(-2) },
+  { id: 3, userId: "u-client", title: "Your meeting was accepted", message: "The meeting on 2026-12-30 10:00 UTC is confirmed. Join link: https://meet.example.com/abc", type: 1, isRead: true, createdAt: days(-3) },
+  { id: 4, userId: "u-free", title: "Your delivery was approved", message: "Great work! The reward was added to your earnings.", type: 2, isRead: false, createdAt: days(-3) },
+  { id: 5, userId: "u-free", title: "New task offer", message: "You have a new task offer. Open Offers to accept or decline it.", type: 2, isRead: false, createdAt: days(-1) },
+  { id: 6, userId: "u-admin", title: "New project request", message: "A client requested a new project: \"Menu photography refresh\" (#3).", type: 1, isRead: false, createdAt: days(-1) },
+  { id: 7, userId: "u-admin", title: "Task offer accepted", message: "A freelancer accepted the offer for task #1.", type: 2, isRead: false, createdAt: days(-2) },
 ];
+const blocks = [{ id: 1, freelancerProfileId: 1, taskId: 1, reason: "Missed the delivery deadline.", startedAt: days(-2), endsAt: days(5) }];
 
 const send = (res, code, body, extra = {}) => {
   res.writeHead(code, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "*", ...extra });
@@ -181,6 +187,10 @@ http.createServer(async (req, res) => {
   if (p === "/api/admin/submissions") return send(res, 200, submissions);
   if ((x = p.match(/^\/api\/admin\/submissions\/(\d+)\/files$/))) return send(res, 200, [{ fileId: 1, fileName: "highlight-covers.pdf", sizeInBytes: 340000, contentType: "application/pdf" }]);
   if ((x = p.match(/^\/api\/admin\/submissions\/(\d+)\/review$/))) { const s = submissions.find((v) => v.id === +x[1]); s.status = body.decision === 0 ? 1 : body.decision === 1 ? 2 : 3; return send(res, 200, { id: nid(), decision: body.decision }); }
+  if (p === "/api/admin/freelancer-blocks/active") return send(res, 200, blocks);
+  if (/^\/api\/admin\/freelancer-blocks\/freelancers\/\d+\/history$/.test(p)) return send(res, 200, blocks);
+  if (p === "/api/admin/freelancer-blocks" && m === "POST") { const b = { id: nid(), ...body }; blocks.push(b); return send(res, 200, { succeeded: true, data: b }); }
+  if (p === "/api/account/deactivate" && m === "POST") return send(res, 204);
   if (p === "/api/admin/freelancers/pending") return send(res, 200, pendingFreelancers);
   if ((x = p.match(/^\/api\/admin\/freelancers\/(\d+)$/))) return send(res, 200, { skillTestScore: skillTest.score, portfolio: portfolio.map((v) => ({ title: v.title, description: v.description, projectUrl: v.projectUrl, isPublished: v.isPublished })), id: 7, firstName: "Nour", lastName: "Adel", email: "nour@demo.com", title: "Video editor", about: "Short-form video editor with a focus on food brands.", trackId: 2, trackName: "Video", skills: [{ skillId: 3, skillName: "Video editing", proficiencyLevel: 2 }] });
   if ((x = p.match(/^\/api\/admin\/freelancers\/(\d+)\/(approve|reject)$/))) { pendingFreelancers.splice(0); fStatus.approvalStatus = x[2] === "approve" ? 1 : 2; fStatus.isAvailable = x[2] === "approve"; return send(res, 200, {}); }

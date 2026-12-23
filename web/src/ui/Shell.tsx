@@ -5,6 +5,7 @@ import { useAuth } from "../auth/AuthContext";
 import type { Role } from "../api/types";
 import { Logo } from "./Logo";
 import { LangSwitch, tr } from "../i18n";
+import { ThemeSwitch } from "./theme";
 import { IBell, IBox, ICal, IChat, IFolder, IHome, IList, IMega, IMenu, IMoney, IOffer, IOut, IShield, ITask, IUser, IUsers } from "./Icons";
 
 interface Item { to: string; label: string; short?: string; icon: ReactNode; end?: boolean }
@@ -86,6 +87,7 @@ export function Shell() {
           <div className="appbar-actions">
             {bell}
             <LangSwitch />
+            <ThemeSwitch />
             <button className="icon-btn" aria-label={tr("Sign out")} title={tr("Sign out")} onClick={doLogout}><IOut size={18} /></button>
             <Link className="avatar" to="/app/account" aria-label={`Account — ${user?.fullName ?? ""}`}>{initials}</Link>
           </div>
@@ -123,6 +125,7 @@ export function Shell() {
           <button className="icon-btn menu-btn" aria-label={tr("Open menu")} aria-expanded={open} onClick={() => setOpen((o) => !o)}><IMenu /></button>
           <div className="spacer" />
           <LangSwitch />
+          <ThemeSwitch />
           {bell}
           <Link className="avatar" to="/app/account" aria-label={`Account — ${user?.fullName ?? ""}`}>{initials}</Link>
         </header>

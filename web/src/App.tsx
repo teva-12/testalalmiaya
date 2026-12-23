@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { lazy, Suspense, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { homeFor, useAuth } from "./auth/AuthContext";
@@ -58,7 +59,7 @@ function AppIndex() {
 export default function App() {
   return (
     <>
-      <a href="#main" className="sr-only">Skip to content</a>
+      <a href="#main" className="sr-only">{tr("Skip to content")}</a>
       <Suspense fallback={<Spinner />}>
         <Routes>
           <Route path="/" element={<Landing />} />

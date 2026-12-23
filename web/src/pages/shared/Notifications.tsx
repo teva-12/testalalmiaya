@@ -4,6 +4,7 @@ import { Async, Empty, PageHead, useAction, useAsync } from "../../ui/Components
 import { fmtDateTime } from "../../ui/format";
 import { IBell } from "../../ui/Icons";
 import { tr } from "../../i18n";
+import { notifMessage, notifTitle } from "../../ui/notifText";
 
 export default function Notifications() {
   const l = useAsync(() => api.get<NotificationItem[]>("/api/notifications", { take: 50 }));
@@ -16,7 +17,7 @@ export default function Notifications() {
       <Async state={l}>{(list) => list.length === 0 ? <div className="card"><Empty title={tr("You're all caught up")} icon={<IBell />} /></div> :
         <div className="stack">{list.map((n) => (
           <div key={n.id} className="card row between" style={{ borderInlineStart: n.isRead ? undefined : "4px solid var(--gold)" }}>
-            <div><strong className="break">{n.title}</strong><div className="muted break">{n.message}</div><div className="small muted">{fmtDateTime(n.createdAt)}</div></div>
+            <div><strong className="break">{notifTitle(n.title)}</strong><div className="muted break">{notifMessage(n.message)}</div><div className="small muted">{fmtDateTime(n.createdAt)}</div></div>
             {!n.isRead && <button className="btn ghost sm" onClick={() => read(n.id)}>{tr("Mark read")}</button>}
           </div>))}</div>}</Async>
     </>

@@ -22,7 +22,7 @@ export default function Offers() {
     <>
       <PageHead title={tr("Offers")} sub={tr("The first eligible freelancer to accept gets the task. Withdrawing later blocks new offers for a week.")} />
       <ErrorBox error={a.error} />
-      <Async state={o}>{(p) => p.items.length === 0 ? <div className="card"><Empty title={tr("No offers right now")} icon={<IOffer />}><p>Keep your availability on and your skills up to date.</p></Empty></div> :
+      <Async state={o}>{(p) => p.items.length === 0 ? <div className="card"><Empty title={tr("No offers right now")} icon={<IOffer />}><p>{tr("Keep your availability on and your skills up to date.")}</p></Empty></div> :
         <div className="grid">{p.items.map((x) => (
           <div key={x.id} className="card stack">
             <div className="row between"><Badge label={offerStatus(x.status)} /><span className="muted small">Sent {fmtDate(x.sentAt)}</span></div>

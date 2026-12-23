@@ -15,7 +15,7 @@ export default function Support() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <PageHead title={admin ? tr("Support queue") : tr("Support")} sub={admin ? "Answer clients and freelancers." : "Ask us anything. We reply here."} actions={!admin && <button className="btn gold" onClick={() => setOpen(true)}>{tr("New ticket")}</button>} />
+      <PageHead title={admin ? tr("Support queue") : tr("Support")} sub={admin ? tr("Answer clients and freelancers.") : tr("Ask us anything. We reply here.")} actions={!admin && <button className="btn gold" onClick={() => setOpen(true)}>{tr("New ticket")}</button>} />
       {admin && <div className="tabs" style={{ marginBottom: "1rem" }}><button className="tab" aria-pressed={status === ""} onClick={() => setStatus("")}>{tr("All")}</button>{Object.entries(SupportStatus).map(([k, v]) => <button key={k} className="tab" aria-pressed={status === v} onClick={() => setStatus(v)}>{supportStatus(v).text}</button>)}</div>}
       <Async state={l}>{(list) => list.length === 0 ? <div className="card"><Empty title={tr("No tickets")} icon={<IChat />} /></div> :
         <div className="card"><div className="table-wrap"><table className="table stackable"><thead><tr><th>{tr("Subject")}</th><th>{tr("Status")}</th><th>{tr("Priority")}</th><th>{tr("Opened")}</th></tr></thead><tbody>

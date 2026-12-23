@@ -59,7 +59,7 @@ function Edit({ p, status, onSaved }: { p: FreelancerDetails; status: Freelancer
           <Field id="f1" label={tr("First name")}><input id="f1" className="input" required maxLength={50} value={f.firstName} onChange={(e) => setF({ ...f, firstName: e.target.value })} /></Field>
           <Field id="f2" label={tr("Last name")}><input id="f2" className="input" required maxLength={50} value={f.lastName} onChange={(e) => setF({ ...f, lastName: e.target.value })} /></Field>
         </div>
-        <div className="row between"><p className="muted small" style={{ margin: 0 }}>Track: <strong>{p.trackName}</strong></p><button type="button" className="btn ghost sm" onClick={() => setChange(true)}>{tr("Change track")}</button></div>
+        <div className="row between"><p className="muted small" style={{ margin: 0 }}>{tr("Track:")} <strong>{p.trackName}</strong></p><button type="button" className="btn ghost sm" onClick={() => setChange(true)}>{tr("Change track")}</button></div>
         <Field id="f3" label={tr("Professional title")}><input id="f3" className="input" required maxLength={150} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
         <Field id="f4" label={tr("About you")}><textarea id="f4" className="input" required maxLength={2000} value={f.about} onChange={(e) => setF({ ...f, about: e.target.value })} /></Field>
         <div className="field"><label>{tr("Skills")}</label><SkillPicker trackId={p.trackId} value={skills} onChange={setSkills} /></div>
@@ -77,9 +77,9 @@ function ChangeTrack({ current, onClose, onDone }: { current: number; onClose: (
   const a = useAction(); const toast = useToast();
   return (
     <Modal title={tr("Change track")} onClose={onClose}><div className="stack">
-      <p className="muted small">Changing your track sends your profile back to the team for approval, and you will not receive offers until it is approved.</p>
+      <p className="muted small">{tr("Changing your track sends your profile back to the team for approval, and you will not receive offers until it is approved.")}</p>
       <Field id="ct" label={tr("New track")}><Async state={tracks}>{(t) => <select id="ct" className="input" value={trackId ?? ""} onChange={(e) => { setTrackId(e.target.value ? Number(e.target.value) : null); setSkills([]); }}><option value="">{tr("Select a track")}</option>{t.filter((x) => x.id !== current).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}</Async></Field>
-      <div className="field"><label>Skills in the new track</label><SkillPicker trackId={trackId} value={skills} onChange={setSkills} /></div>
+      <div className="field"><label>{tr("Skills in the new track")}</label><SkillPicker trackId={trackId} value={skills} onChange={setSkills} /></div>
       <ErrorBox error={a.error} />
       <button className="btn gold" disabled={a.busy || !trackId || skills.length === 0} onClick={() => a.run(async () => { await api.patch("/api/FreelancerProfile/change-track", { trackId, skillIds: skills }); toast("Track change sent for approval."); onDone(); })}>{tr("Send for approval")}</button>
     </div></Modal>
