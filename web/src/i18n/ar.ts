@@ -377,5 +377,15 @@ const arBlocks: Record<string, string> = {
   "Project update": "تحديث مشروع",
   "Support reply": "رد الدعم",
   "General": "عام",
+  "Please check the information you entered.": "من فضلك راجع البيانات التي أدخلتها.",
+  "Your session has ended. Please sign in again.": "انتهت جلستك. من فضلك سجّل الدخول مرة أخرى.",
+  "You do not have permission to do that.": "ليس لديك صلاحية للقيام بذلك.",
+  "We could not find what you were looking for.": "لم نجد ما كنت تبحث عنه.",
+  "That action conflicts with the current state. Refresh and try again.": "هذا الإجراء يتعارض مع الحالة الحالية. حدّث الصفحة وحاول مرة أخرى.",
+  "Too many attempts. Please wait a moment and try again.": "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
+  "Something went wrong on our side. Please try again.": "حدث خطأ من جانبنا. حاول مرة أخرى.",
+  "Request failed.": "فشل الطلب.",
+  "We could not reach the server. Check your connection and try again.": "تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.",
+  "That file is empty.": "هذا الملف فارغ.", "Files must be 10 MB or smaller.": "يجب ألا يزيد حجم الملف عن 10 ميغابايت.", "That file type is not allowed.": "نوع الملف هذا غير مسموح به.",
 };
 export const ar: Record<string, string> = { ...base, ...arMore, ...arJourney, ...arBlocks };

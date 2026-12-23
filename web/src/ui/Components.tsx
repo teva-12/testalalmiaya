@@ -13,7 +13,7 @@ export function PageHead({ title, sub, actions }: { title: string; sub?: string;
 }
 export function ErrorBox({ error }: { error: unknown }) {
   if (!error) return null;
-  return <div className="alert" role="alert">{error instanceof ApiError ? error.message : tr("Something went wrong. Please try again.")}</div>;
+  return <div className="alert" role="alert">{error instanceof ApiError ? tr(error.message) : tr("Something went wrong. Please try again.")}</div>;
 }
 export function Field({ label, hint, children, id }: { label: string; hint?: string; children: ReactNode; id: string }) {
   return <div className="field"><label htmlFor={id}>{tr(label)}</label>{children}{hint && <span className="hint">{tr(hint)}</span>}</div>;
