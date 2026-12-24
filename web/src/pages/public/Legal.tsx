@@ -11,7 +11,7 @@ function LegalFrame({ title, children }: { title: string; children: React.ReactN
   return (
     <div className="public">
       <div className="topline"><Logo sub={tr("Your online presence, world-class")} /><div className="row"><LangSwitch /><ThemeSwitch /><Link className="btn ghost sm" to="/">{tr("Home")}</Link></div></div>
-      <main className="section legal">
+      <main className="section legal" id="main">
         <h1>{title}</h1>
         <p className="muted small">Last updated {UPDATED}</p>
         {children}

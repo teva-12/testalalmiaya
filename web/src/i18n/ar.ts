@@ -1,3 +1,4 @@
+import { arPolish } from "./arPolish";
 /** Arabic strings, keyed by the English text used in the UI. Missing keys simply show English. */
 const base: Record<string, string> = {
   // brand
@@ -388,4 +389,4 @@ const arBlocks: Record<string, string> = {
   "We could not reach the server. Check your connection and try again.": "تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.",
   "That file is empty.": "هذا الملف فارغ.", "Files must be 10 MB or smaller.": "يجب ألا يزيد حجم الملف عن 10 ميغابايت.", "That file type is not allowed.": "نوع الملف هذا غير مسموح به.",
 };
-export const ar: Record<string, string> = { ...base, ...arMore, ...arJourney, ...arBlocks };
+export const ar: Record<string, string> = { ...base, ...arMore, ...arJourney, ...arBlocks, ...arPolish };

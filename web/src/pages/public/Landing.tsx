@@ -34,6 +34,7 @@ export function Landing() {
         <div className="lp-bar"><Logo size={40} /><PubActions extra={<a className="nav-link hide-sm" href="#freelancers">{tr("For freelancers")}</a>} /></div>
       </header>
 
+      <main id="main">
       <section className="lp-hero">
         <div className="lp-hero-in">
           <div className="lp-hero-txt stack lg">
@@ -136,6 +137,7 @@ export function Landing() {
       </section>
 
       <section className="lp-sec"><ExamplesGallery title={tr("Stores and websites we built")} sub={tr("These are separate live websites we built for clients, shown as proof of our work. The ready systems above have their own pages.")} /></section>
+      </main>
       <SiteFooter />
     </div>
   );

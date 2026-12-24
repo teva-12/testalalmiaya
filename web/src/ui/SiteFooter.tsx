@@ -14,6 +14,9 @@ export function SiteFooter() {
         </div>
         <nav className="stack sm" aria-label={tr("Legal")}>
           <Link to="/solutions">{tr("Solutions")}</Link>
+          <Link to="/about">{tr("About us")}</Link>
+          <Link to="/faq">{tr("Questions and answers")}</Link>
+          <Link to="/contact">{tr("Contact us")}</Link>
           <Link to="/privacy">{tr("Privacy")}</Link>
           <Link to="/terms">{tr("Terms")}</Link>
         </nav>

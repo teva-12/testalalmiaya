@@ -13,7 +13,7 @@ function Frame({ title, sub, children }: { title: string; sub: string; children:
   return (
     <div className="public">
       <div className="topline"><Logo sub={tr("Your online presence, world-class")} /><div className="row"><LangSwitch /><ThemeSwitch /><Link className="btn ghost sm" to="/">{tr("Home")}</Link></div></div>
-      <div className="split">
+      <div className="split" id="main" role="main">
         <section className="split-hero" aria-label={tr("About Al-Alamia")}>
           <span className="pillbadge">{tr("Al-Alamia Platform")}</span>
           <h1>{tr("Go global. We take you there.")}</h1>

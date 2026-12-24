@@ -1,0 +1,10 @@
+{
+  "name": "Al-Alamia",
+  "short_name": "Al-Alamia",
+  "description": "Ready systems for your business, priced up front, with support included.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f6f8",
+  "theme_color": "#242944",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
