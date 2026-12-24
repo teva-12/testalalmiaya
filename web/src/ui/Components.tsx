@@ -5,6 +5,15 @@ import { tr } from "../i18n";
 
 export function Badge({ label }: { label: Label }) { return <span className={`badge ${label.tone}`}>{tr(label.text)}</span>; }
 export function Spinner() { return <div className="spinner" role="status" aria-label={tr("Loading")} />; }
+/** Grey placeholder lines while a page loads, so the layout does not jump. */
+export function Skeleton({ rows = 4 }: { rows?: number }) {
+  return (
+    <div className="skeleton-wrap" role="status" aria-busy="true" aria-label={tr("Loading")}>
+      <div className="skeleton sk-title" />
+      {Array.from({ length: rows }, (_, i) => <div key={i} className="skeleton sk-row" style={{ width: `${92 - (i % 3) * 14}%` }} />)}
+    </div>
+  );
+}
 export function Empty({ title, children, icon }: { title: string; children?: ReactNode; icon?: ReactNode }) {
   return <div className="empty"><div className="arch">{icon}</div><h3>{tr(title)}</h3>{children}</div>;
 }
@@ -13,7 +22,7 @@ export function PageHead({ title, sub, actions }: { title: string; sub?: string;
 }
 export function ErrorBox({ error }: { error: unknown }) {
   if (!error) return null;
-  return <div className="alert" role="alert">{error instanceof ApiError ? error.message : tr("Something went wrong. Please try again.")}</div>;
+  return <div className="alert" role="alert">{error instanceof ApiError ? tr(error.message) : tr("Something went wrong. Please try again.")}</div>;
 }
 export function Field({ label, hint, children, id }: { label: string; hint?: string; children: ReactNode; id: string }) {
   return <div className="field"><label htmlFor={id}>{tr(label)}</label>{children}{hint && <span className="hint">{tr(hint)}</span>}</div>;
@@ -60,7 +69,7 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[] = []) {
 }
 
 export function Async<T>({ state, children, empty }: { state: { data: T | null; error: unknown; loading: boolean }; children: (d: T) => ReactNode; empty?: (d: T) => boolean }) {
-  if (state.loading && state.data == null) return <Spinner />;
+  if (state.loading && state.data == null) return <Skeleton />;
   if (state.error && state.data == null) return <ErrorBox error={state.error} />;
   void empty;
   // A loaded `null` is a valid answer (e.g. "no profile yet"); callers that can get it handle it.

@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { lazy, Suspense, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { homeFor, useAuth } from "./auth/AuthContext";
@@ -8,6 +9,9 @@ import Landing from "./pages/public/Landing";
 import { Login, Register, ForgotPassword, ResetPassword } from "./pages/public/Auth";
 import { Solutions, SolutionPage } from "./pages/public/Solutions";
 import { Privacy, Terms } from "./pages/public/Legal";
+import { About, Faq, ContactPage } from "./pages/public/Info";
+import NotFound, { NotFoundInApp } from "./pages/public/NotFound";
+import { PageTitle } from "./ui/PageTitle";
 
 const ClientHome = lazy(() => import("./pages/client/Projects"));
 const NewProject = lazy(() => import("./pages/client/NewProject"));
@@ -31,6 +35,7 @@ const AdminReviews = lazy(() => import("./pages/admin/Reviews"));
 const AdminMeetings = lazy(() => import("./pages/admin/Meetings"));
 const AdminFreelancers = lazy(() => import("./pages/admin/Freelancers"));
 const AdminUsers = lazy(() => import("./pages/admin/Users"));
+const AdminBlocks = lazy(() => import("./pages/admin/Blocks"));
 const AdminActivity = lazy(() => import("./pages/admin/Activity"));
 const AdminServices = lazy(() => import("./pages/admin/Services"));
 const AdminSolutions = lazy(() => import("./pages/admin/Solutions"));
@@ -40,7 +45,7 @@ const Ticket = lazy(() => import("./pages/shared/Ticket"));
 const Notifications = lazy(() => import("./pages/shared/Notifications"));
 const Account = lazy(() => import("./pages/shared/Account"));
 
-function Guard({ role, children }: { role?: Role; children: ReactNode }) {
+export function Guard({ role, children }: { role?: Role; children: ReactNode }) {
   const { user, role: mine, ready } = useAuth();
   const loc = useLocation();
   if (!ready) return <Spinner />;
@@ -57,7 +62,8 @@ function AppIndex() {
 export default function App() {
   return (
     <>
-      <a href="#main" className="sr-only">Skip to content</a>
+      <PageTitle />
+      <a href="#main" className="sr-only">{tr("Skip to content")}</a>
       <Suspense fallback={<Spinner />}>
         <Routes>
           <Route path="/" element={<Landing />} />
@@ -67,6 +73,9 @@ export default function App() {
           <Route path="/solutions/:slug" element={<SolutionPage />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/faq" element={<Faq />} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/app" element={<Guard><Shell /></Guard>}>
@@ -93,6 +102,7 @@ export default function App() {
             <Route path="admin/meetings" element={<Guard role="Admin"><AdminMeetings /></Guard>} />
             <Route path="admin/freelancers" element={<Guard role="Admin"><AdminFreelancers /></Guard>} />
             <Route path="admin/users" element={<Guard role="Admin"><AdminUsers /></Guard>} />
+            <Route path="admin/blocks" element={<Guard role="Admin"><AdminBlocks /></Guard>} />
             <Route path="admin/activity" element={<Guard role="Admin"><AdminActivity /></Guard>} />
             <Route path="admin/services" element={<Guard role="Admin"><AdminServices /></Guard>} />
             <Route path="admin/solutions" element={<Guard role="Admin"><AdminSolutions /></Guard>} />
@@ -101,9 +111,9 @@ export default function App() {
             <Route path="support/:id" element={<Ticket />} />
             <Route path="notifications" element={<Notifications />} />
             <Route path="account" element={<Account />} />
-            <Route path="*" element={<Navigate to="/app" replace />} />
+            <Route path="*" element={<NotFoundInApp />} />
           </Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
     </>

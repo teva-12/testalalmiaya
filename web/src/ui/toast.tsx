@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 
 interface T { id: number; text: string; bad?: boolean }
@@ -8,7 +9,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<T[]>([]);
   const push = useCallback((text: string, bad?: boolean) => {
     const id = Date.now() + Math.random();
-    setItems((x) => [...x.slice(-3), { id, text, bad }]);
+    setItems((x) => [...x.slice(-3), { id, text: tr(text), bad }]);
     setTimeout(() => setItems((x) => x.filter((i) => i.id !== id)), 4500);
   }, []);
   return (

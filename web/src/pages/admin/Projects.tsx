@@ -5,6 +5,16 @@ import { Async, Badge, ErrorBox, Field, Modal, PageHead, useAction, useAsync } f
 import { fmtDate, fmtDateTime, fmtMoney, nextProjectStatuses, projectStatus } from "../../ui/format";
 import { useToast } from "../../ui/toast";
 import { tr } from "../../i18n";
+import { subscriptionStatus } from "../../ui/format";
+import { SubscriptionStatus, type Subscription } from "../../api/types";
+
+function Subscriptions({ projectId }: { projectId: number }) {
+  const l = useAsync(() => api.get<Subscription[]>(`/api/admin/projects/${projectId}/marketing`).catch(() => [] as Subscription[]), [projectId]);
+  const a = useAction(); const toast = useToast();
+  const cancel = (id: number) => { if (!confirm(tr("Cancel this marketing subscription?"))) return; a.run(async () => { await api.post(`/api/admin/marketing/subscriptions/${id}/cancel`); toast("Subscription cancelled."); l.reload(); }); };
+  return <Async state={l}>{(list) => list.length === 0 ? null : <div className="stack card flat"><strong>{tr("Marketing subscriptions")}</strong><ErrorBox error={a.error} />
+    {list.map((x) => <div key={x.id} className="row between"><span className="break">{x.packageName} · {fmtMoney(x.priceAtPurchase)}{x.platforms.length > 0 && ` · ${x.platforms.join(", ")}`}</span><span className="row"><Badge label={subscriptionStatus(x.status)} />{x.status === SubscriptionStatus.Active && <button className="btn ghost sm" disabled={a.busy} onClick={() => cancel(x.id)}>{tr("Cancel")}</button>}</span></div>)}</div>}</Async>;
+}
 
 export default function Projects() {
   const [filter, setFilter] = useState<number | "">("");
@@ -35,7 +45,7 @@ function Detail({ id, onClose, onChanged }: { id: number; onClose: () => void; o
     const body: Record<string, unknown> = { newStatus: to, notes: notes.trim() || null };
     if (to === ProjectStatus.PriceSet) body.finalPrice = Number(price);
     await api.patch(`/api/admin/projects/${id}/status`, body);
-    toast(`Moved to “${projectStatus(to).text}”.`); setNotes(""); setPrice(""); d.reload(); onChanged();
+    toast(tr("Moved to “{s}”.", { s: tr(projectStatus(to).text) })); setNotes(""); setPrice(""); d.reload(); onChanged();
   });
   return (
     <Modal title={tr("Project")} onClose={onClose}>
@@ -47,15 +57,16 @@ function Detail({ id, onClose, onChanged }: { id: number; onClose: () => void; o
           {p.finalPrice !== null && p.status !== ProjectStatus.Cancelled && <div className="stack card flat">
             <div className="row between"><strong>{tr("Payment")}</strong><span className="small">{fmtMoney(p.paidAmount ?? 0, p.currency)} / {fmtMoney(p.finalPrice, p.currency)}</span></div>
             <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={p.finalPrice} aria-valuenow={p.paidAmount ?? 0}><span style={{ width: `${Math.min(100, ((p.paidAmount ?? 0) / p.finalPrice) * 100)}%` }} /></div>
-            <Field id="pd" label={`Total received so far (${p.currency})`} hint="Enter the total received, not the last instalment."><input id="pd" className="input" type="number" inputMode="decimal" min={0} max={p.finalPrice} step="0.01" value={paid} onChange={(e) => setPaid(e.target.value)} /></Field>
+            <Field id="pd" label={tr("Total received so far ({c})", { c: p.currency })} hint={tr("Enter the total received, not the last instalment.")}><input id="pd" className="input" type="number" inputMode="decimal" min={0} max={p.finalPrice} step="0.01" value={paid} onChange={(e) => setPaid(e.target.value)} /></Field>
             <button className="btn sm" style={{ justifySelf: "start" }} disabled={a.busy || paid === "" || Number(paid) < 0 || Number(paid) > p.finalPrice} onClick={savePaid}>{tr("Save payment")}</button>
           </div>}
           {next.length > 0 && <div className="stack card flat">
-            {next.includes(ProjectStatus.PriceSet) && <Field id="pr" label={`Final price (${p.currency})`}><input id="pr" className="input" type="number" min={1} step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} /></Field>}
+            {next.includes(ProjectStatus.PriceSet) && <Field id="pr" label={tr("Final price ({c})", { c: p.currency })}><input id="pr" className="input" type="number" min={1} step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} /></Field>}
             <Field id="nt" label={tr("Note (optional)")}><input id="nt" className="input" maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
             <ErrorBox error={a.error} />
             <div className="row">{next.map((n) => <button key={n} className={`btn ${n === ProjectStatus.Cancelled ? "danger" : "gold"}`} disabled={a.busy || (n === ProjectStatus.PriceSet && !(Number(price) > 0))} onClick={() => move(n)}>{n === ProjectStatus.Cancelled ? "Cancel project" : `Move to ${projectStatus(n).text}`}</button>)}</div>
           </div>}
+          <Subscriptions projectId={id} />
           <div><h3>{tr("History")}</h3><ul className="timeline">{[...p.statusHistory].reverse().map((h) => <li key={h.id}><Badge label={projectStatus(h.newStatus)} /> <span className="muted small">{fmtDateTime(h.changedAt)}</span>{h.notes && <div className="small break">{h.notes}</div>}</li>)}</ul></div>
         </div>); }}</Async>
     </Modal>

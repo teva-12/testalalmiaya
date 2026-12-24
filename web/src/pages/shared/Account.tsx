@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { api } from "../../api/client";
 import type { AccountMe } from "../../api/types";
+import { useAuth } from "../../auth/AuthContext";
 import { Async, ErrorBox, Field, PageHead, useAction, useAsync } from "../../ui/Components";
 import { useToast } from "../../ui/toast";
 import { tr } from "../../i18n";
@@ -15,6 +16,9 @@ function Forms({ m }: { m: AccountMe }) {
   const a = useAction(); const b = useAction(); const toast = useToast();
   const save = (e: FormEvent) => { e.preventDefault(); a.run(async () => { await api.put("/api/account/me", { ...f, phoneNumber: f.phoneNumber.trim() || null }); toast("Details updated."); }); };
   const change = (e: FormEvent) => { e.preventDefault(); b.run(async () => { await api.post("/api/account/change-password", pw); setPw({ currentPassword: "", newPassword: "" }); toast("Password changed."); }); };
+  const { logout } = useAuth();
+  const [dp, setDp] = useState(""); const d = useAction();
+  const deactivate = (e: FormEvent) => { e.preventDefault(); if (!confirm(tr("Deactivate your account? You will be signed out and will not be able to sign in."))) return; d.run(async () => { await api.post("/api/account/deactivate", { currentPassword: dp }); await logout(); }); };
   return (
     <div className="grid two">
       <form className="card stack" onSubmit={save}><h3>{tr("Your details")}</h3><p className="muted small break">{m.email}</p>
@@ -25,6 +29,9 @@ function Forms({ m }: { m: AccountMe }) {
         <Field id="p1" label={tr("Current password")}><input id="p1" className="input" type="password" autoComplete="current-password" required maxLength={128} value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} /></Field>
         <Field id="p2" label={tr("New password")}><input id="p2" className="input" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} /></Field>
         <ErrorBox error={b.error} /><button className="btn" disabled={b.busy || !pw.currentPassword || !pw.newPassword}>{tr("Change password")}</button></form>
+      <form className="card stack" onSubmit={deactivate}><h3>{tr("Deactivate account")}</h3><p className="muted small">{tr("This signs you out and stops you from signing in. Contact support to come back.")}</p>
+        <Field id="d1" label={tr("Current password")}><input id="d1" className="input" type="password" autoComplete="current-password" required maxLength={128} value={dp} onChange={(e) => setDp(e.target.value)} /></Field>
+        <ErrorBox error={d.error} /><button className="btn danger" disabled={d.busy || !dp}>{tr("Deactivate account")}</button></form>
     </div>
   );
 }

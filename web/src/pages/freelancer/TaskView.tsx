@@ -35,17 +35,17 @@ function Inner({ id }: { id: number }) {
               {d.requiredSkills?.length > 0 && <div className="row">{d.requiredSkills.map((s) => <span key={s.skillId} className="badge">{s.skillName}</span>)}</div>}
               <div className="hint">Delivering after the deadline (within one grace day) deducts 20% of the reward.</div>
             </div>
-            <div className="card stack"><h3>Task files</h3>
+            <div className="card stack"><h3>{tr("Task files")}</h3>
               <Async state={files}>{(f) => f.length === 0 ? <p className="muted">{tr("No files attached.")}</p> : <ul className="stack sm" style={{ listStyle: "none", padding: 0, margin: 0 }}>{f.map((x) => <li key={x.fileId} className="row between"><span className="break">{x.originalFileName} <span className="muted small">({fmtSize(x.sizeInBytes)})</span></span><button className="btn ghost sm" onClick={() => a.run(() => api.download(`/api/tasks/${id}/files/${x.fileId}/download`, x.originalFileName))}>{tr("Download")}</button></li>)}</ul>}</Async>
             </div>
           </div>
           <ErrorBox error={a.error} />
-          {(revs.data?.length ?? 0) > 0 && <div className="card stack" style={{ marginTop: "1rem" }}><h3>Revision requests</h3>{revs.data!.map((r) => <div key={r.id} className="card flat" style={{ background: "var(--warn-bg)" }}><div className="small muted">New deadline {fmtDate(r.newDeadline)}</div><p className="break" style={{ whiteSpace: "pre-wrap", margin: 0 }}>{r.revisionNotes}</p></div>)}</div>}
+          {(revs.data?.length ?? 0) > 0 && <div className="card stack" style={{ marginTop: "1rem" }}><h3>{tr("Revision requests")}</h3>{revs.data!.map((r) => <div key={r.id} className="card flat" style={{ background: "var(--warn-bg)" }}><div className="small muted">New deadline {fmtDate(r.newDeadline)}</div><p className="break" style={{ whiteSpace: "pre-wrap", margin: 0 }}>{r.revisionNotes}</p></div>)}</div>}
           <div className="card stack" style={{ marginTop: "1rem" }}>
-            <div className="row between"><h3 style={{ margin: 0 }}>Your deliveries</h3>{canSubmit && <button className="btn gold" onClick={() => setSubmit(true)}>{d.status === TaskStatus.RevisionRequested ? "Submit corrected work" : "Submit work"}</button>}</div>
-            <Async state={subs}>{(s) => s.length === 0 ? <p className="muted">Nothing submitted yet.</p> : <ul className="stack sm" style={{ listStyle: "none", padding: 0, margin: 0 }}>{s.map((x) => <li key={x.id} className="row between"><span>Submitted {fmtDateTime(x.submittedAt)}</span><Badge label={submissionStatus(x.status)} /></li>)}</ul>}</Async>
+            <div className="row between"><h3 style={{ margin: 0 }}>{tr("Your deliveries")}</h3>{canSubmit && <button className="btn gold" onClick={() => setSubmit(true)}>{d.status === TaskStatus.RevisionRequested ? "Submit corrected work" : "Submit work"}</button>}</div>
+            <Async state={subs}>{(s) => s.length === 0 ? <p className="muted">{tr("Nothing submitted yet.")}</p> : <ul className="stack sm" style={{ listStyle: "none", padding: 0, margin: 0 }}>{s.map((x) => <li key={x.id} className="row between"><span>Submitted {fmtDateTime(x.submittedAt)}</span><Badge label={submissionStatus(x.status)} /></li>)}</ul>}</Async>
           </div>
-          {d.status === TaskStatus.Assigned && <div style={{ marginTop: "1rem" }}><button className="btn ghost sm" onClick={() => setWithdraw(true)}>Withdraw from this task</button></div>}
+          {d.status === TaskStatus.Assigned && <div style={{ marginTop: "1rem" }}><button className="btn ghost sm" onClick={() => setWithdraw(true)}>{tr("Withdraw from this task")}</button></div>}
           {submit && <SubmitModal taskId={id} onClose={() => setSubmit(false)} onDone={() => { setSubmit(false); t.reload(); subs.reload(); revs.reload(); }} />}
           {withdraw && <WithdrawModal taskId={id} onClose={() => setWithdraw(false)} onDone={() => { setWithdraw(false); t.reload(); }} />}
         </>);
@@ -68,8 +68,8 @@ function SubmitModal({ taskId, onClose, onDone }: { taskId: number; onClose: () 
   return (
     <Modal title={tr("Submit your work")} onClose={onClose}>
       <div className="stack">
-        <div className="field"><label htmlFor="n">Notes for the reviewer</label><textarea id="n" className="input" maxLength={4000} value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
-        <div className="stack sm"><label className="small" style={{ fontWeight: 600 }}>Files</label>
+        <div className="field"><label htmlFor="n">{tr("Notes for the reviewer")}</label><textarea id="n" className="input" maxLength={4000} value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
+        <div className="stack sm"><label className="small" style={{ fontWeight: 600 }}>{tr("Files")}</label>
           {files.map((f) => <div key={f.id} className="row between small"><span className="break">{f.originalFileName}</span><button className="btn ghost sm" onClick={() => setFiles(files.filter((x) => x.id !== f.id))}>{tr("Remove")}</button></div>)}
           <input ref={inp} type="file" className="sr-only" id="file" onChange={(e) => pick(e.target.files)} />
           <label htmlFor="file" className="btn ghost sm" style={{ justifySelf: "start" }}>{up ? "Uploading…" : "Add a file"}</label>
@@ -86,10 +86,10 @@ function WithdrawModal({ taskId, onClose, onDone }: { taskId: number; onClose: (
   const [reason, setReason] = useState(""); const a = useAction(); const toast = useToast();
   return (
     <Modal title={tr("Withdraw from this task?")} onClose={onClose}>
-      <div className="stack"><div className="alert">Withdrawing blocks you from receiving new offers for 7 days.</div>
+      <div className="stack"><div className="alert">{tr("Withdrawing blocks you from receiving new offers for 7 days.")}</div>
         <div className="field"><label htmlFor="r">{tr("Reason")}</label><textarea id="r" className="input" maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} /></div>
         <ErrorBox error={a.error} />
-        <button className="btn danger" disabled={!reason.trim() || a.busy} onClick={() => a.run(async () => { await api.post(`/api/tasks/${taskId}/withdraw`, { taskId, freelancerProfileId: 0, reason: reason.trim() }); toast("You have withdrawn from the task."); onDone(); })}>Withdraw</button></div>
+        <button className="btn danger" disabled={!reason.trim() || a.busy} onClick={() => a.run(async () => { await api.post(`/api/tasks/${taskId}/withdraw`, { taskId, freelancerProfileId: 0, reason: reason.trim() }); toast("You have withdrawn from the task."); onDone(); })}>{tr("Withdraw")}</button></div>
     </Modal>
   );
 }

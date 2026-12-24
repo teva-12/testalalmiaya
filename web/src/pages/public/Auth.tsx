@@ -7,12 +7,13 @@ import { Logo, Gate } from "../../ui/Logo";
 import { ApiError, api } from "../../api/client";
 import { GoogleSignIn } from "../../ui/GoogleSignIn";
 import { LangSwitch, tr } from "../../i18n";
+import { ThemeSwitch } from "../../ui/theme";
 
 function Frame({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
   return (
     <div className="public">
-      <div className="topline"><Logo sub={tr("Your online presence, world-class")} /><div className="row"><LangSwitch /><Link className="btn ghost sm" to="/">{tr("Home")}</Link></div></div>
-      <div className="split">
+      <div className="topline"><Logo sub={tr("Your online presence, world-class")} /><div className="row"><LangSwitch /><ThemeSwitch /><Link className="btn ghost sm" to="/">{tr("Home")}</Link></div></div>
+      <div className="split" id="main" role="main">
         <section className="split-hero" aria-label={tr("About Al-Alamia")}>
           <span className="pillbadge">{tr("Al-Alamia Platform")}</span>
           <h1>{tr("Go global. We take you there.")}</h1>
@@ -66,7 +67,7 @@ export function ForgotPassword() {
     <Frame title={tr("Reset your password")} sub={tr("Enter your email and we will send you a reset link.")}>
       {sent ? (
         <div className="stack">
-          <div className="alert ok" role="status">If an account exists for that email, a reset link is on its way. It stays valid for one hour.</div>
+          <div className="alert ok" role="status">{tr("If an account exists for that email, a reset link is on its way. It stays valid for one hour.")}</div>
           <Link className="btn ghost" to="/login">{tr("Back to sign in")}</Link>
         </div>
       ) : (

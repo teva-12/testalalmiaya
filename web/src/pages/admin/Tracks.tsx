@@ -25,11 +25,11 @@ export default function Tracks() {
         : <div className="grid">{list.map((t) => (
           <div key={t.id} className="card stack">
             <div className="row between"><h3 style={{ margin: 0 }} className="break">{t.name}</h3><Badge label={t.isActive ? { text: "Active", tone: "ok" } : { text: "Hidden", tone: "" }} /></div>
-            <p className="muted small break">{t.description || "No description."}</p>
+            <p className="muted small break">{t.description || tr("No description.")}</p>
             <div className="row" style={{ flexWrap: "wrap" }}>
               <button className="btn gold sm" onClick={() => setManage(t)}>{tr("Skills")}</button>
               <button className="btn ghost sm" onClick={() => setTrackEdit(t)}>{tr("Edit")}</button>
-              <button className="btn ghost sm" disabled={a.busy} onClick={() => toggleTrack(t)}>{t.isActive ? "Hide" : "Show"}</button>
+              <button className="btn ghost sm" disabled={a.busy} onClick={() => toggleTrack(t)}>{t.isActive ? tr("Hide") : tr("Show")}</button>
             </div>
           </div>))}</div>}</Async>
 

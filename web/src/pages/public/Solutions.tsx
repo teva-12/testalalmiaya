@@ -24,7 +24,7 @@ function PublicPage({ children }: { children: ReactNode }) {
         <Logo sub={tr("Your online presence, world-class")} />
         <PubActions showHome />
       </div>
-      <main className="section stack lg">{children}</main>
+      <main className="section stack lg" id="main">{children}</main>
       <SiteFooter />
     </div>
   );
