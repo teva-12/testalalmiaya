@@ -11,7 +11,7 @@ import { Logo } from "../../ui/Logo";
 import { hasDemo, SolutionDemo } from "./SolutionDemos";
 import { tr } from "../../i18n";
 import { ExamplesGallery } from "../../ui/Examples";
-import { fmtMoney } from "../../ui/format";
+import { CurrencyNote, CurrencySwitch, useCurrency } from "../../ui/currency";
 import { solutionText } from "../../ui/solutionText";
 import { categoryTitle, CategoryTiles, MAINTENANCE_INCLUDES } from "../../ui/Catalog";
 import { HelpBox } from "../../ui/Contact";
@@ -31,15 +31,16 @@ function PublicPage({ children }: { children: ReactNode }) {
 }
 
 export function PriceCard({ s }: { s: Solution }) {
+  const { price: money } = useCurrency();
   if (s.price <= 0 && s.customizationPrice == null && s.monthlyFee <= 0) return null;
   return (
     <div className="price-card">
-      {s.price > 0 && <div className="price-row"><span>{tr("Ready to use")}</span><strong>{fmtMoney(s.price)}</strong></div>}
-      {s.customizationPrice != null && <div className="price-row"><span>{tr("Changes to fit your business")}</span><strong>+ {fmtMoney(s.customizationPrice)}</strong></div>}
-      {s.price > 0 && s.customizationPrice != null && <div className="price-row total"><span>{tr("With changes")}</span><strong>{fmtMoney(s.price + s.customizationPrice)}</strong></div>}
+      {s.price > 0 && <div className="price-row"><span>{tr("Ready to use")}</span><strong>{money(s.price)}</strong></div>}
+      {s.customizationPrice != null && <div className="price-row"><span>{tr("Changes to fit your business")}</span><strong>+ {money(s.customizationPrice)}</strong></div>}
+      {s.price > 0 && s.customizationPrice != null && <div className="price-row total"><span>{tr("With changes")}</span><strong>{money(s.price + s.customizationPrice)}</strong></div>}
       {s.monthlyFee > 0 && (
         <div className="stack sm" style={{ borderTop: "1px solid var(--border)", paddingTop: ".6rem" }}>
-          <div className="price-row"><span>{tr("Monthly maintenance")}</span><strong>{fmtMoney(s.monthlyFee)} / {tr("month")}</strong></div>
+          <div className="price-row"><span>{tr("Monthly maintenance")}</span><strong>{money(s.monthlyFee)} / {tr("month")}</strong></div>
           <ul className="includes small muted">{MAINTENANCE_INCLUDES.map((i) => <li key={i}>{tr(i)}</li>)}</ul>
         </div>)}
       <p className="small muted" style={{ margin: 0 }}>{tr("If it already suits you, order it as it is. If you want changes, book a meeting and we agree the details together.")}</p>
@@ -48,6 +49,7 @@ export function PriceCard({ s }: { s: Solution }) {
 }
 
 export function Solutions() {
+  const { price: money } = useCurrency();
   const list = useAsync(() => api.get<Solution[]>("/api/solutions"));
   const [sp, setSp] = useSearchParams();
   const cat = sp.get("c");
@@ -55,7 +57,8 @@ export function Solutions() {
   return (
     <PublicPage>
       <div><h1>{tr("What do you need?")}</h1>
-        <p className="muted" style={{ maxWidth: "70ch" }}>{tr("Choose what fits your business. Open any solution to see it, order it as it is, or ask us for changes.")}</p></div>
+        <p className="muted" style={{ maxWidth: "70ch" }}>{tr("Choose what fits your business. Open any solution to see it, order it as it is, or ask us for changes.")}</p>
+        <div className="row cur-row"><span className="muted small">{tr("Show prices in")}</span><CurrencySwitch /></div><CurrencyNote /></div>
       <Async state={list}>{(items) => {
         const counts: Record<string, number> = {};
         for (const s of items) counts[s.category] = (counts[s.category] ?? 0) + 1;
@@ -70,7 +73,7 @@ export function Solutions() {
                   <SolutionCover slug={s.slug} alt={solutionText(s).name} />
                   <div><span className="badge">{categoryTitle(s.category)}</span><h3 style={{ margin: ".5rem 0 0" }} className="break">{solutionText(s).name}</h3></div>
                   <p className="muted break">{solutionText(s).tagline}</p>
-                  {s.price > 0 && <div className="price-line"><strong>{fmtMoney(s.price)}</strong>{s.monthlyFee > 0 && <span className="small muted">+ {fmtMoney(s.monthlyFee)} / {tr("month")}</span>}</div>}
+                  {s.price > 0 && <div className="price-line"><strong>{money(s.price)}</strong>{s.monthlyFee > 0 && <span className="small muted">+ {money(s.monthlyFee)} / {tr("month")}</span>}</div>}
                   <Link className="btn gold" style={{ justifySelf: "start" }} to={`/solutions/${s.slug}`}>{tr("See details")}</Link>
                 </div>))}</div>}
             <div className="card stack">
@@ -111,6 +114,7 @@ export function SolutionPage() {
                   <p className="break" style={{ whiteSpace: "pre-line" }}>{solutionText(s).description}</p>
                   {solutionText(s).features.length > 0 && <ul className="stack sm" style={{ paddingInlineStart: "1.2rem", margin: 0 }}>{solutionText(s).features.map((f) => <li key={f} className="break">{f}</li>)}</ul>}
                   <PriceCard s={s} />
+                  <div className="row cur-row"><span className="muted small">{tr("Show prices in")}</span><CurrencySwitch /></div><CurrencyNote />
                   {role === "Client"
                     ? <div className="stack sm"><Link className="btn gold" to={target}>{tr("Order it as it is")}</Link><Link className="btn ghost" to={`${target}&customize=1`}>{tr("I want changes. Book a meeting")}</Link></div>
                     : user

@@ -64,4 +64,9 @@ export const arPolish: Record<string, string> = {
   "E-mail": "البريد الإلكتروني",
   "Follow us": "تابعنا",
   "Already a client or a freelancer? Sign in and open Support to follow your request with our team.": "هل أنت عميل أو مستقل بالفعل؟ سجّل الدخول وافتح الدعم لمتابعة طلبك مع فريقنا.",
+  // currency
+  "Currency": "العملة",
+  "Show prices in": "اعرض الأسعار بـ",
+  "Prices are shown in your currency for reference. You are billed in Egyptian pounds (EGP).": "الأسعار معروضة بعملتك للاسترشاد. الفاتورة تكون بالجنيه المصري (EGP).",
+  "Prices are approximate, shown in {cur} for reference. You are billed in Egyptian pounds (EGP). Rate as of {date}.": "الأسعار تقريبية ومعروضة بـ {cur} للاسترشاد. الفاتورة تكون بالجنيه المصري (EGP). سعر الصرف حتى {date}.",
 };

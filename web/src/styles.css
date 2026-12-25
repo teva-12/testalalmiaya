@@ -528,3 +528,9 @@ html[lang="ar"] .nav .group, html[lang="ar"] .pillbadge { letter-spacing: 0; tex
   .pub-actions .nav-link { padding: .5rem .4rem; font-size: .9rem; }
   .pub-actions .btn.sm { margin-inline-start: .15rem; padding-inline: .65rem; white-space: nowrap; }
 }
+
+/* ---- currency picker ---- */
+.cur-row { align-items: center; gap: .5rem; margin-top: .6rem; }
+.cur-switch select { height: 36px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 0 .9rem; font: inherit; font-weight: 600; cursor: pointer; }
+.cur-switch select:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.cur-note { margin: .4rem 0 0; max-width: 70ch; }
