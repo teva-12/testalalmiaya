@@ -20,20 +20,20 @@ const byKey = new Map(PLATFORMS.map((p) => [p.key, p]));
 export const platformName = (key: string) => byKey.get(key)?.name ?? key;
 
 /** A rounded brand tile with the platform glyph. Decorative: the name is always shown next to it or in the label. */
-export function PlatformIcon({ k, size = 36 }: { k: string; size?: number }) {
+export function PlatformIcon({ k, size = 36, mono = false }: { k: string; size?: number; mono?: boolean }) {
   const p = byKey.get(k);
   if (!p) return null;
   return (
-    <span className="plat-ico" style={{ width: size, height: size, background: p.color, color: p.ink }} title={p.name} role="img" aria-label={p.name}>
+    <span className="plat-ico" style={{ width: size, height: size, background: mono ? "var(--navy)" : p.color, color: mono ? "#fff" : p.ink }} title={p.name} role="img" aria-label={p.name}>
       <svg viewBox="0 0 24 24" width={size * 0.56} height={size * 0.56} fill="currentColor" aria-hidden="true"><path d={p.path} /></svg>
     </span>
   );
 }
 
 /** A row of tiles, for a purchased package or a card summary. */
-export function PlatformRow({ keys, size = 28 }: { keys: string[]; size?: number }) {
+export function PlatformRow({ keys, size = 28, mono = false }: { keys: string[]; size?: number; mono?: boolean }) {
   if (keys.length === 0) return null;
-  return <span className="plat-row">{keys.map((k) => <PlatformIcon key={k} k={k} size={size} />)}</span>;
+  return <span className="plat-row">{keys.map((k) => <PlatformIcon key={k} k={k} size={size} mono={mono} />)}</span>;
 }
 
 // ---- Pricing helpers shared by every screen that sells a package

@@ -8,17 +8,20 @@ import { tr } from "../../i18n";
 import { PriceCard } from "../public/Solutions";
 import { categoryTitle, CategoryTiles } from "../../ui/Catalog";
 import { Link } from "react-router-dom";
-import { fmtMoney } from "../../ui/format";
+import { CurrencyNote, CurrencySwitch, useCurrency } from "../../ui/currency";
 import { solutionText } from "../../ui/solutionText";
 import { HelpBox } from "../../ui/Contact";
 
 /** First step for a client who has not picked anything yet: choose a group, then a ready solution or describe something custom. */
 function Chooser() {
+  const { price: money } = useCurrency();
   const list = useAsync(() => api.get<Solution[]>("/api/solutions"));
   const [cat, setCat] = useState<string | null>(null);
   return (
     <>
       <PageHead title={tr("What do you need?")} sub={tr("Pick a group, then choose a ready solution. If nothing fits, describe it in your own words.")} />
+      <div className="row cur-row"><span className="muted small">{tr("Show prices in")}</span><CurrencySwitch /></div>
+      <CurrencyNote />
       <div className="stack lg">
         <Async state={list}>{(items) => {
           const counts: Record<string, number> = {};
@@ -33,7 +36,7 @@ function Chooser() {
                   <div key={s.id} className="card stack">
                     <div><span className="badge">{categoryTitle(s.category)}</span><h3 style={{ margin: ".5rem 0 0" }} className="break">{solutionText(s).name}</h3></div>
                     <p className="muted break">{solutionText(s).tagline}</p>
-                    {s.price > 0 && <div className="price-line"><strong>{fmtMoney(s.price)}</strong>{s.monthlyFee > 0 && <span className="small muted">+ {fmtMoney(s.monthlyFee)} / {tr("month")}</span>}</div>}
+                    {s.price > 0 && <div className="price-line"><strong>{money(s.price)}</strong>{s.monthlyFee > 0 && <span className="small muted">+ {money(s.monthlyFee)} / {tr("month")}</span>}</div>}
                     <div className="row">
                       <Link className="btn gold" to={`/app/client/new?solution=${encodeURIComponent(s.slug)}`}>{tr("Order it as it is")}</Link>
                       <Link className="btn ghost" to={`/app/client/new?solution=${encodeURIComponent(s.slug)}&customize=1`}>{tr("I want changes. Book a meeting")}</Link>
