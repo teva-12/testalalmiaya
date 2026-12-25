@@ -131,7 +131,7 @@ export function Landing() {
 
       <section className="lp-sec">
         <div className="grid two">
-          <div className="card stack"><h3>{tr("Need customers too?")}</h3><p className="muted">{tr("Add a marketing package and we manage your pages on the platforms you choose.")}</p><PlatformRow keys={PLATFORMS.map((p) => p.key)} size={32} /><Link className="btn gold" style={{ justifySelf: "start" }} to="/register?role=Client">{tr("Create a client account")}</Link></div>
+          <div className="card stack"><h3>{tr("Need customers too?")}</h3><p className="muted">{tr("Add a marketing package and we manage your pages on the platforms you choose.")}</p><PlatformRow mono keys={PLATFORMS.map((p) => p.key)} size={32} /><Link className="btn gold" style={{ justifySelf: "start" }} to="/register?role=Client">{tr("Create a client account")}</Link></div>
           <div className="card stack"><h3>{tr("Talk to a person")}</h3><p className="muted">{tr("Not sure what fits? Tell us about your business and we will point you to the right system.")}</p>{wa ? <a className="btn ghost" style={{ justifySelf: "start" }} href={wa} target="_blank" rel="noopener noreferrer">{tr("Chat on WhatsApp")}</a> : <Link className="btn ghost" style={{ justifySelf: "start" }} to="/register">{tr("Create an account")}</Link>}</div>
         </div>
       </section>

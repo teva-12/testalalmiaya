@@ -534,3 +534,9 @@ html[lang="ar"] .nav .group, html[lang="ar"] .pillbadge { letter-spacing: 0; tex
 .cur-switch select { height: 36px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 0 .9rem; font: inherit; font-weight: 600; cursor: pointer; }
 .cur-switch select:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .cur-note { margin: .4rem 0 0; max-width: 70ch; }
+
+/* calmer home: two quiet panels instead of blue and beige blocks; brand-colour social tiles become one navy tone */
+.lp-panel.biz, .lp-panel.free { background: var(--surface); border: 1px solid var(--border); border-top-width: 4px; }
+.lp-panel.biz { border-top-color: var(--navy); }
+.lp-panel.free { border-top-color: var(--gold); }
+:root[data-theme="dark"] .lp-panel.biz { border-top-color: var(--blue, #B9CBEA); }
